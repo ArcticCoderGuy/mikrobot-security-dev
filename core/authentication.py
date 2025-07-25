@@ -205,37 +205,62 @@ class DoddPermissionClass:
         return f"rate_limit_{user.id}_{view_name}"
 
 
+class WebhookAPIKeyAuthentication(authentication.BaseAuthentication):
+    """
+    Above Robust™ API Key authentication for webhook endpoints.
+    Authenticates requests using X-API-Key header.
+    """
+    
+    def authenticate(self, request):
+        """
+        Authenticate the request using API key from X-API-Key header.
+        Returns None if no API key provided, or (user, token) if valid.
+        """
+        api_key = request.META.get('HTTP_X_API_KEY')
+        
+        if not api_key:
+            return None
+            
+        expected_api_key = os.getenv('API_KEY')
+        
+        if not expected_api_key:
+            logger.error("API_KEY not configured in environment")
+            raise exceptions.AuthenticationFailed('API key authentication not configured')
+            
+        if api_key == expected_api_key:
+            # Create a simple authenticated user object for API key authentication
+            from django.contrib.auth.models import User
+            # Return a user object that passes is_authenticated check
+            user = User(username='api_user', is_active=True)
+            user._state.adding = False  # Mark as not new to database
+            return (user, api_key)
+        else:
+            logger.warning(f"Invalid API key provided from IP: {self._get_client_ip(request)}")
+            raise exceptions.AuthenticationFailed('Invalid API key')
+            
+    def _get_client_ip(self, request):
+        """Get client IP for logging"""
+        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+        if x_forwarded_for:
+            ip = x_forwarded_for.split(',')[0]
+        else:
+            ip = request.META.get('REMOTE_ADDR')
+        return ip
+
+
 class WebhookAPIKeyPermission(BasePermission):
     """
     Above Robust™ API Key permission for webhook endpoints.
-    Validates API key from X-API-Key header against environment variable.
+    Works with WebhookAPIKeyAuthentication.
     """
     
     def has_permission(self, request, view):
         """
-        Check if request has valid API key for webhook access.
+        Check if request is authenticated via API key.
+        WebhookAPIKeyAuthentication handles the actual key validation.
         """
-        # Get API key from header
-        provided_api_key = request.META.get('HTTP_X_API_KEY')
-        
-        if not provided_api_key:
-            logger.warning(f"Webhook access denied - No API key provided. IP: {self._get_client_ip(request)}")
-            return False
-        
-        # Get expected API key from environment
-        expected_api_key = os.getenv('API_KEY')
-        
-        if not expected_api_key:
-            logger.error("API_KEY not configured in environment variables")
-            return False
-        
-        # Secure comparison to prevent timing attacks
-        if provided_api_key == expected_api_key:
-            logger.info(f"Webhook access granted. IP: {self._get_client_ip(request)}")
-            return True
-        else:
-            logger.warning(f"Webhook access denied - Invalid API key. IP: {self._get_client_ip(request)}")
-            return False
+        # If user is authenticated via API key, allow access
+        return request.user is not None
     
     def _get_client_ip(self, request):
         """Get client IP for logging"""

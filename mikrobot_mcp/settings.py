@@ -31,6 +31,16 @@ DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
 
+# CSRF Protection - Above Robust™ Security
+CSRF_TRUSTED_ORIGINS = [
+    'http://localhost:8000',
+    'http://127.0.0.1:8000',
+    'http://localhost:3000',  # React dev server
+    'http://127.0.0.1:3000',  # React dev server (IP)
+    # Add production domains here when deployed
+    # 'https://yourdomain.com',
+]
+
 
 # Application definition
 
