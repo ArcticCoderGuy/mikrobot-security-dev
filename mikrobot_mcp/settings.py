@@ -12,19 +12,22 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Load environment variables from .env file
+load_dotenv(BASE_DIR / '.env')
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-ul#t*3gi%7jz)z23*atjxpuitotx@__=b8vx01!s^w8cg+pmvk'
+SECRET_KEY = os.getenv('SECRET_KEY', 'fallback-insecure-key-for-development-only')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
 
@@ -155,14 +158,32 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 50,
 }
 
-# CORS settings - Development mode (allows all origins)
-CORS_ALLOW_ALL_ORIGINS = True
+# CORS settings - Above Robust™ Security
+# Only allow specific origins for security
+CORS_ALLOW_ALL_ORIGINS = False
 
-# Production CORS settings (commented out for development)
-# CORS_ALLOWED_ORIGINS = [
-#     "http://localhost:3000",  # React dev server
-#     "http://127.0.0.1:3000",
-# ]
+# Allowed origins for MikroBot API access
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",      # React dev server
+    "http://127.0.0.1:3000",      # React dev server (IP)
+    "http://localhost:8000",      # Django admin
+    "http://127.0.0.1:8000",      # Django admin (IP)
+    # Add production domains here when deployed
+]
+
+# Additional CORS security settings
+CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_HEADERS = [
+    'accept',
+    'accept-encoding',
+    'authorization',
+    'content-type',
+    'dnt',
+    'origin',
+    'user-agent',
+    'x-csrftoken',
+    'x-requested-with',
+]
 
 # OpenAI API Configuration
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', 'your-openai-key-here')

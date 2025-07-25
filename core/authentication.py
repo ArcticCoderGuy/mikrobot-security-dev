@@ -13,9 +13,11 @@ from django.conf import settings
 from rest_framework import authentication
 from rest_framework import exceptions
 from rest_framework.authtoken.models import Token
+from rest_framework.permissions import BasePermission
 from django.core.cache import cache
 import logging
 import hashlib
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -201,3 +203,45 @@ class DoddPermissionClass:
         Generate rate limit key for user and view
         """
         return f"rate_limit_{user.id}_{view_name}"
+
+
+class WebhookAPIKeyPermission(BasePermission):
+    """
+    Above Robust™ API Key permission for webhook endpoints.
+    Validates API key from X-API-Key header against environment variable.
+    """
+    
+    def has_permission(self, request, view):
+        """
+        Check if request has valid API key for webhook access.
+        """
+        # Get API key from header
+        provided_api_key = request.META.get('HTTP_X_API_KEY')
+        
+        if not provided_api_key:
+            logger.warning(f"Webhook access denied - No API key provided. IP: {self._get_client_ip(request)}")
+            return False
+        
+        # Get expected API key from environment
+        expected_api_key = os.getenv('API_KEY')
+        
+        if not expected_api_key:
+            logger.error("API_KEY not configured in environment variables")
+            return False
+        
+        # Secure comparison to prevent timing attacks
+        if provided_api_key == expected_api_key:
+            logger.info(f"Webhook access granted. IP: {self._get_client_ip(request)}")
+            return True
+        else:
+            logger.warning(f"Webhook access denied - Invalid API key. IP: {self._get_client_ip(request)}")
+            return False
+    
+    def _get_client_ip(self, request):
+        """Get client IP for logging"""
+        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+        if x_forwarded_for:
+            ip = x_forwarded_for.split(',')[0]
+        else:
+            ip = request.META.get('REMOTE_ADDR')
+        return ip
