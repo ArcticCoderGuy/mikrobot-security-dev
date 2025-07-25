@@ -1,14 +1,36 @@
-# 🚀 MikroBot-MCP - Intelligent Trading Signal Bridge
+# 🛡️ MikroBot Security Development
 
-> **Next-generation automated trading framework** built with Django, designed to process external trading signals (TradingView, webhooks, email) and execute precision trades via MetaTrader 5 with advanced risk management.
+[![Django CI](https://github.com/ArcticCoderGuy/mikrobot-security-dev/actions/workflows/django.yml/badge.svg)](https://github.com/ArcticCoderGuy/mikrobot-security-dev/actions/workflows/django.yml)
+
+> **Above Robust™ Security Hardening Branch** for MikroBot Trading System
 
 ![Django Version](https://img.shields.io/badge/Django-5.2.4-green.svg)
-![Python Version](https://img.shields.io/badge/Python-3.13+-blue.svg)
-![License](https://img.shields.io/badge/License-MIT-yellow.svg)
-![Status](https://img.shields.io/badge/Status-Active%20Development-orange.svg)
+![Python Version](https://img.shields.io/badge/Python-3.9+-blue.svg)
+![Security Status](https://img.shields.io/badge/Security-In%20Progress-orange.svg)
+![Above Robust](https://img.shields.io/badge/Above%20Robust™-Cp/Cpk%20≥%203.0-red.svg)
+
+## 🚨 Status: Security Fixes In Progress
+
+This is a secure development environment for implementing critical security fixes before demo trading can begin.
+
+### Critical Issues Being Fixed:
+- SECRET_KEY security
+- DEBUG mode hardening  
+- CORS configuration
+- Webhook authentication
+- Credential management
+
+### Documentation:
+- [Security Development Plan](README_SECURITY_DEV.md)
+- [Above Robust™ Standards](CLAUDE.md)
+- [GitHub Setup Instructions](GITHUB_SETUP.md)
 
 ---
-voitko 
+
+**Fox-In-The-Code Oy** | **Above Robust™ Framework** | **Cp/Cpk ≥ 3.0 Target**
+
+---
+
 ## 📋 Table of Contents
 
 - [🎯 What is MikroBot-MCP?](#-what-is-mikrobot-mcp)
