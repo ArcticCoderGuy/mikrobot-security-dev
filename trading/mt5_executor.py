@@ -52,9 +52,9 @@ class MT5Executor:
         """Get default MT5 configuration from settings"""
         mt5_config = getattr(settings, 'MT5_CONFIG', {})
         return MT5ConnectionConfig(
-            login=mt5_config.get('login', 0),
-            password=mt5_config.get('password', ''),
-            server=mt5_config.get('server', ''),
+            login=mt5_config.get('login', 107033449),  # Ava-Demo 1-MT5
+            password=mt5_config.get('password', 'demo_password'),
+            server=mt5_config.get('server', 'Ava-Demo 1-MT5'),
             timeout=mt5_config.get('timeout', 10000),
             portable=mt5_config.get('portable', False)
         )

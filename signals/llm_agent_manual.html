@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 LLM Agent - Owners Manual | MikroBot</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .header .subtitle {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        .main-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 20px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e74c3c;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .search-box:focus {
+            border-color: #c0392b;
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.3);
+        }
+        
+        .toc {
+            list-style: none;
+        }
+        
+        .toc-item {
+            margin-bottom: 8px;
+        }
+        
+        .toc-link {
+            display: block;
+            padding: 8px 12px;
+            color: #2c3e50;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .toc-link:hover, .toc-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .toc-link.level-2 {
+            padding-left: 24px;
+            font-size: 13px;
+        }
+        
+        .content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section {
+            margin-bottom: 40px;
+            scroll-margin-top: 100px;
+        }
+        
+        .section h2 {
+            color: #2c3e50;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #e74c3c;
+        }
+        
+        .section h3 {
+            color: #34495e;
+            font-size: 1.5rem;
+            margin: 25px 0 15px 0;
+        }
+        
+        .section h4 {
+            color: #34495e;
+            font-size: 1.2rem;
+            margin: 20px 0 10px 0;
+        }
+        
+        .emoji-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .emoji-title .emoji {
+            font-size: 1.2em;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-left: 5px solid #e74c3c;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-left: 5px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+        
+        .warning-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+        
+        .error-box {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border-left: 5px solid #dc3545;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .inline-code {
+            background: #f1f3f4;
+            color: #e74c3c;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .table th, .table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .badge-success { background: #28a745; color: white; }
+        .badge-warning { background: #ffc107; color: #212529; }
+        .badge-danger { background: #dc3545; color: white; }
+        .badge-info { background: #17a2b8; color: white; }
+        
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 20px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            overflow-x: auto;
+        }
+        
+        .flow-step {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            min-width: 120px;
+            border: 2px solid #e74c3c;
+        }
+        
+        .flow-arrow {
+            font-size: 1.5rem;
+            color: #e74c3c;
+            margin: 0 10px;
+        }
+        
+        .search-highlight {
+            background: yellow;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: relative;
+                max-height: none;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .flow-diagram {
+                flex-direction: column;
+            }
+            
+            .flow-arrow {
+                transform: rotate(90deg);
+                margin: 10px 0;
+            }
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border-top: 4px solid #e74c3c;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const tocData = [
+            { id: 'mita-tama-tekee', title: '🎯 Mitä tämä moduuli tekee?', level: 1 },
+            { id: 'yksinkertainen-analogia', title: '🧠 Yksinkertainen analogia', level: 2 },
+            { id: 'arkkitehtuuri', title: '🔄 MikroBot-arkkitehtuuri', level: 1 },
+            { id: 'prosessi-sijainti', title: '📍 Prosessi ja sijainti', level: 2 },
+            { id: 'esimerkki-toiminta', title: '📋 Esimerkki toiminnasta', level: 1 },
+            { id: 'input-signaali', title: '🔴 INPUT: Saapuva signaali', level: 2 },
+            { id: 'llm-prosessi', title: '🤖 LLM AGENT PROSESSI', level: 2 },
+            { id: 'output-analyysi', title: '🟢 OUTPUT: LLM:n analyysi', level: 2 },
+            { id: 'tekninen-toiminta', title: '🔧 Tekninen toiminta', level: 1 },
+            { id: 'paakomponentit', title: '🏗️ Pääkomponentit', level: 2 },
+            { id: 'validoinnit', title: '🎯 Kriittiset validoinnit', level: 2 },
+            { id: 'testaus', title: '🛠️ Kuinka testaan LLM-agenttia?', level: 1 },
+            { id: 'django-shell-testi', title: '🧪 Django Shell -testi', level: 2 },
+            { id: 'api-testi', title: '🌐 API-testi', level: 2 },
+            { id: 'webhook-testi', title: '🔄 Webhook-testi', level: 2 },
+            { id: 'virhetilanteet', title: '🚫 Milloin tämä ei toimi?', level: 1 },
+            { id: 'yleisimmat-virheet', title: '❌ Yleisimmät virhetilanteet', level: 2 },
+            { id: 'korjaustoimenpiteet', title: '🔧 Korjaustoimenpiteet', level: 2 },
+            { id: 'lokien-tulkinta', title: '📊 Lokien tulkinta', level: 1 },
+            { id: 'onnistuneet-lokit', title: '🟢 Onnistunut analyysi', level: 2 },
+            { id: 'virhe-lokit', title: '🔴 Virhetilanteet', level: 2 },
+            { id: 'konfiguraatio', title: '🎛️ Konfiguraatio', level: 1 },
+            { id: 'settings-asetukset', title: '⚙️ Settings.py -asetukset', level: 2 },
+            { id: 'mock-testaus', title: '🔄 Mock-testaus kehityksessä', level: 1 },
+            { id: 'integraatiot', title: '🧩 Integraatiot muihin moduuleihin', level: 1 },
+            { id: 'kehitys', title: '🚀 Miten kehitän tätä edelleen?', level: 1 },
+            { id: 'vahvuudet', title: '🏆 Miksi tämä rakenne on älykäs?', level: 1 },
+            { id: 'yhteenveto', title: '📞 Yhteenveto & Next Steps', level: 1 }
+        ];
+
+        const contentData = {
+            'mita-tama-tekee': {
+                title: '🎯 Mitä tämä moduuli tekee?',
+                content: `
+                    <p><strong>LLM Agent</strong> (<code>llm_agent.py</code>) on MikroBotin "aivot" - se käyttää <strong>OpenAI GPT-4:ää</strong> analysoimaan ja validoimaan PURE Signal Detectorin antamia kaupankäyntisignaaleja.</p>
+                `
+            },
+            'yksinkertainen-analogia': {
+                title: '🧠 Yksinkertainen analogia',
+                content: `
+                    <div class="info-box">
+                        <p>Kuvittele, että sinulla on:</p>
+                        <ul>
+                            <li><strong>PURE Signal Detector</strong> = "Hälytyslaite" joka huutaa "KAUPPA TULOSSA!"</li>
+                            <li><strong>LLM Agent</strong> = "Kokenut trader" joka katsoo hälytyksen ja päättää: "Onko tämä todella hyvä kauppa?"</li>
+                            <li><strong>MT5 Executor</strong> = "Robotti" joka tekee varsinaisen kaupan</li>
+                        </ul>
+                    </div>
+                    
+                    <p>LLM Agent siis <strong>tarkistaa</strong> jokaisen signaalin ja <strong>laskee</strong> sille:</p>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">✅</div>
+                            <div class="stat-label">Onko signaali validi?</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">📊</div>
+                            <div class="stat-label">Stop Loss -taso</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">🎯</div>
+                            <div class="stat-label">Take Profit -taso</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">⚡</div>
+                            <div class="stat-label">Luottamustaso (0-100%)</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">🔥</div>
+                            <div class="stat-label">Riskipisteet</div>
+                        </div>
+                    </div>
+                `
+            },
+            'arkkitehtuuri': {
+                title: '🔄 Miten tämä liittyy MikroBot-arkkitehtuuriin?',
+                content: `
+                    <div class="flow-diagram">
+                        <div class="flow-step">
+                            <strong>PURE EA (MQL5)</strong><br>
+                            <small>"Signaali!"</small>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">
+                            <strong>Django Webhook</strong><br>
+                            <small>Vastaanottaa HTTP POST</small>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step" style="border-color: #e74c3c; background: #fff5f5;">
+                            <strong>LLM Agent</strong><br>
+                            <small>Analysoi & Validoi</small>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">
+                            <strong>MCP Decision</strong><br>
+                            <small>Viimeinen Tarkistus</small>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">
+                            <strong>MT5 Executor</strong><br>
+                            <small>Toteuttaa Kaupan</small>
+                        </div>
+                    </div>
+                `
+            },
+            'prosessi-sijainti': {
+                title: '📍 Missä LLM Agent sijaitsee prosessissa',
+                content: `
+                    <ol>
+                        <li><strong>PURE Signal Detector</strong> lähettää raa'an signaalin</li>
+                        <li><strong>Django Webhook</strong> vastaanottaa ja tallentaa sen</li>
+                        <li><strong>🤖 LLM AGENT</strong> = Analysoi signaalin laadun ja laskee SL/TP</li>
+                        <li><strong>MCP Decision Engine</strong> = Tekee lopullisen päätöksen</li>
+                        <li><strong>MT5 Executor</strong> = Toteuttaa kaupan</li>
+                    </ol>
+                `
+            },
+            'esimerkki-toiminta': {
+                title: '📋 Esimerkki toiminnasta',
+                content: '<p>Katsotaan konkreettinen esimerkki siitä, miten LLM Agent prosessoi signaalin:</p>'
+            },
+            'input-signaali': {
+                title: '🔴 INPUT: Saapuva signaali PURE EA:lta',
+                content: `
+                    <div class="code-block">
+<pre><code class="language-json">{
+  "symbol": "EURUSD",
+  "direction": "BUY",
+  "trigger_price": 1.12450,
+  "h1_bos_level": 1.12200,
+  "h1_bos_direction": "bullish",
+  "m15_break_high": 1.12380,
+  "m15_break_low": 1.12220,
+  "pip_trigger": 0.4,
+  "ea_name": "PURE Signal Detector"
+}</code></pre>
+                    </div>
+                `
+            },
+            'llm-prosessi': {
+                title: '🤖 LLM AGENT PROSESSI',
+                content: `
+                    <ol>
+                        <li><span class="badge badge-info">Tarkistaa rate limit</span> (max 100 pyyntöä/min)</li>
+                        <li><span class="badge badge-info">Luo analyysipromptin</span> GPT-4:lle</li>
+                        <li><span class="badge badge-info">Kutsuu OpenAI API:a</span> 3 yrityksen kanssa</li>
+                        <li><span class="badge badge-info">Parsii JSON-vastauksen</span></li>
+                        <li><span class="badge badge-info">Validoi SL/TP-tasot</span></li>
+                    </ol>
+                `
+            },
+            'output-analyysi': {
+                title: '🟢 OUTPUT: LLM:n analyysi',
+                content: `
+                    <div class="code-block">
+<pre><code class="language-json">{
+  "is_valid": true,
+  "confidence": 0.87,
+  "stop_loss": 1.12180,
+  "take_profit": 1.12750,
+  "risk_score": 28.5,
+  "reasoning": "Strong H1 BOS with clean M15 retest. Good market structure with 1.8:1 R:R ratio."
+}</code></pre>
+                    </div>
+                    
+                    <h4>📊 Mitä tapahtuu signaalille:</h4>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Kenttä</th>
+                                <th>Arvo</th>
+                                <th>Selitys</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Status</strong></td>
+                                <td><span class="badge badge-success">approved</span></td>
+                                <td>Signaali hyväksytty kaupankäyntiin</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Stop Loss</strong></td>
+                                <td>1.12180</td>
+                                <td>4+ pipin minimietäisyys</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Take Profit</strong></td>
+                                <td>1.12750</td>
+                                <td>Min 1.5:1 R:R-suhde</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Metadata</strong></td>
+                                <td>JSON</td>
+                                <td>Tallennetaan raw_signal_data['llm_analysis']</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `
+            },
+            'tekninen-toiminta': {
+                title: '🔧 Tekninen toiminta',
+                content: '<p>Katsotaan LLM Agentin teknisiä yksityiskohtia ja komponentteja:</p>'
+            },
+            'paakomponentit': {
+                title: '🏗️ Pääkomponentit',
+                content: `
+                    <h4>1. <strong>LLMAnalysisResult</strong> (dataclass)</h4>
+                    <div class="code-block">
+<pre><code class="language-python">@dataclass
+class LLMAnalysisResult:
+    is_valid: bool           # Onko signaali hyväksytty?
+    confidence: float        # Luottamus 0.0-1.0
+    stop_loss: Decimal      # Laskettu SL-taso
+    take_profit: Decimal    # Laskettu TP-taso
+    risk_score: float       # Riski 0-100
+    reasoning: str          # Selitys päätökselle
+    error_message: str      # Virheviesti jos epäonnistuu</code></pre>
+                    </div>
+                    
+                    <h4>2. <strong>LLMSignalAnalyzer</strong> (pääluokka)</h4>
+                    <ul>
+                        <li><strong>🧠 Yhteys OpenAI:hin</strong> (<code>gpt-4</code>)</li>
+                        <li><strong>⏰ Rate limiting</strong> (100 req/min)</li>
+                        <li><strong>🔄 Retry-logiikka</strong> (3 yritystä)</li>
+                        <li><strong>✅ SL/TP-validointi</strong></li>
+                        <li><strong>📝 JSON-parsing</strong></li>
+                    </ul>
+                `
+            },
+            'validoinnit': {
+                title: '🎯 Kriittiset validoinnit',
+                content: `
+                    <h4><strong>Stop Loss & Take Profit -säännöt:</strong></h4>
+                    
+                    <div class="code-block">
+<pre><code class="language-python"># BUY-signaalille:
+stop_loss < entry_price < take_profit
+
+# SELL-signaalille:
+take_profit < entry_price < stop_loss
+
+# Minimietäisyydet:
+min_distance = 4 pips
+risk_reward_ratio >= 1.5:1</code></pre>
+                    </div>
+                    
+                    <h4><strong>Pip-laskenta:</strong></h4>
+                    <div class="code-block">
+<pre><code class="language-python">def _get_pip_value(symbol):
+    if 'JPY' in symbol:
+        return 0.01      # Yen-parit
+    else:
+        return 0.0001    # Muut valuuttaparit</code></pre>
+                    </div>
+                `
+            },
+            'testaus': {
+                title: '🛠️ Kuinka testaan LLM-agenttia?',
+                content: '<p>Tässä ovat parhaat tavat testata LLM Agent -moduulia:</p>'
+            },
+            'django-shell-testi': {
+                title: '🧪 1. Yksinkertainen Django Shell -testi',
+                content: `
+                    <div class="code-block">
+<pre><code class="language-bash">cd /path/to/mikrobot_django_dev
+python manage.py shell</code></pre>
+                    </div>
+                    
+                    <div class="code-block">
+<pre><code class="language-python">from signals.llm_agent import LLMSignalAnalyzer, analyze_signal_with_llm
+from signals.models import MQL5Signal
+
+# Hae viimeisin signaali
+signal = MQL5Signal.objects.last()
+
+# Analysoi se
+analyzer = LLMSignalAnalyzer()
+result = analyzer.analyze_signal(signal)
+
+print(f"Valid: {result.is_valid}")
+print(f"Confidence: {result.confidence}")
+print(f"SL: {result.stop_loss}")
+print(f"TP: {result.take_profit}")
+print(f"Reason: {result.reasoning}")</code></pre>
+                    </div>
+                `
+            },
+            'api-testi': {
+                title: '🌐 2. API-testi Postmanilla/cURL:illa',
+                content: `
+                    <h4><strong>Testaa yksittäistä signaalia:</strong></h4>
+                    <div class="code-block">
+<pre><code class="language-bash">curl -X POST "http://localhost:8000/api/v1/signals/{signal_id}/analyze_with_llm/" \\
+  -H "Authorization: Token your-token-here" \\
+  -H "Content-Type: application/json"</code></pre>
+                    </div>
+                    
+                    <h4><strong>Massaanalyysi:</strong></h4>
+                    <div class="code-block">
+<pre><code class="language-bash">curl -X POST "http://localhost:8000/api/v1/signals/bulk_analyze_llm/" \\
+  -H "Authorization: Token your-token-here" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "signal_ids": ["uuid1", "uuid2", "uuid3"]
+  }'</code></pre>
+                    </div>
+                `
+            },
+            'webhook-testi': {
+                title: '🔄 3. Webhook-testi suoraan',
+                content: `
+                    <h4><strong>Lähetä testidata PURE EA:n sijasta:</strong></h4>
+                    <div class="code-block">
+<pre><code class="language-bash">curl -X POST "http://localhost:8000/api/v1/pure-signal/?auto_llm=true" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "symbol": "EURUSD",
+    "direction": "BUY",
+    "trigger_price": 1.12450,
+    "h1_bos_level": 1.12200,
+    "h1_bos_direction": "bullish",
+    "m15_break_high": 1.12380,
+    "m15_break_low": 1.12220,
+    "pip_trigger": 0.4,
+    "ea_name": "PURE Signal Detector Test"
+  }'</code></pre>
+                    </div>
+                `
+            },
+            'virhetilanteet': {
+                title: '🚫 Milloin tämä ei toimi?',
+                content: '<p>Tunnista ja korjaa yleisimmät ongelmat:</p>'
+            },
+            'yleisimmat-virheet': {
+                title: '❌ Yleisimmät virhetilanteet',
+                content: `
+                    <h4>1. <strong>OpenAI API -ongelmat</strong></h4>
+                    <div class="error-box">
+                        <div class="code-block">
+<pre><code># Rate limit ylitetty
+"Rate limit exceeded" 
+
+# API timeout
+"LLM call failed after retries"
+
+# Virheellinen API-avain
+openai.AuthenticationError</code></pre>
+                        </div>
+                    </div>
+                    
+                    <h4>2. <strong>JSON-parsing epäonnistuu</strong></h4>
+                    <div class="error-box">
+                        <div class="code-block">
+<pre><code># LLM antaa väärän formaatin
+"Response parsing error: Expecting value"
+
+# Puuttuvat kentät
+"Invalid 'is_valid' field"</code></pre>
+                        </div>
+                    </div>
+                    
+                    <h4>3. <strong>SL/TP-validointi hylkää</strong></h4>
+                    <div class="error-box">
+                        <div class="code-block">
+<pre><code># Liian pieni stop loss
+"Invalid SL/TP levels"
+
+# Huono risk-reward ratio
+reward / risk < 1.5</code></pre>
+                        </div>
+                    </div>
+                    
+                    <h4>4. <strong>Django-integraatio</strong></h4>
+                    <div class="error-box">
+                        <div class="code-block">
+<pre><code># Signaalia ei löydy
+"Signal not found"
+
+# Väärä status
+"Only pending signals can be analyzed"</code></pre>
+                        </div>
+                    </div>
+                `
+            },
+            'korjaustoimenpiteet': {
+                title: '🔧 Korjaustoimenpiteet',
+                content: `
+                    <ol>
+                        <li><strong>Tarkista OpenAI API-avain</strong> <code>settings.py</code>:ssä</li>
+                        <li><strong>Katso rate limit</strong> - odota minuutti</li>
+                        <li><strong>Tutki lokit</strong> → <code>django.log</code> tai console</li>
+                        <li><strong>Testaa yksinkertainen LLM-kutsu</strong> Django shellissä</li>
+                    </ol>
+                `
+            },
+            'lokien-tulkinta': {
+                title: '📊 Lokien tulkinta',
+                content: '<p>Opi lukemaan LLM Agentin lokeja tehokkaasti:</p>'
+            },
+            'onnistuneet-lokit': {
+                title: '🟢 Onnistunut analyysi',
+                content: `
+                    <div class="info-box">
+                        <div class="code-block">
+<pre><code>INFO: Signal 12345678-1234-5678 analyzed: True (confidence: 0.87)
+INFO: [HANSEI] LLM_ANALYSIS: {"signal_id": "...", "decision": "APPROVED"}</code></pre>
+                        </div>
+                    </div>
+                    
+                    <h4>🔶 Hylätty signaali:</h4>
+                    <div class="warning-box">
+                        <div class="code-block">
+<pre><code>INFO: Signal 12345678-1234-5678 analyzed: False (confidence: 0.23)
+INFO: Updated signal status to rejected: Poor risk-reward ratio</code></pre>
+                        </div>
+                    </div>
+                `
+            },
+            'virhe-lokit': {
+                title: '🔴 Virhetilanteet',
+                content: `
+                    <div class="error-box">
+                        <div class="code-block">
+<pre><code>ERROR: LLM analysis failed for signal 12345678: Rate limit exceeded
+WARNING: Rate limit hit, waiting 2.0s
+ERROR: Failed to parse LLM response: Expecting value: line 1 column 1
+ERROR: LLM call failed on attempt 3: Connection timeout</code></pre>
+                        </div>
+                    </div>
+                    
+                    <h4>📈 LLM-tilastot API:sta:</h4>
+                    <div class="code-block">
+<pre><code class="language-bash">curl "http://localhost:8000/api/v1/signals/llm_stats/"</code></pre>
+                    </div>
+                    
+                    <div class="code-block">
+<pre><code class="language-json">{
+  "total_signals": 150,
+  "llm_analyzed": 89,
+  "llm_approved": 34,
+  "llm_rejected": 55,
+  "llm_approval_rate": 38.2,
+  "average_confidence": 0.675
+}</code></pre>
+                    </div>
+                `
+            },
+            'konfiguraatio': {
+                title: '🎛️ Konfiguraatio',
+                content: '<p>LLM Agentin asetukset ja konfigurointi:</p>'
+            },
+            'settings-asetukset': {
+                title: '⚙️ Settings.py -asetukset',
+                content: `
+                    <div class="code-block">
+<pre><code class="language-python"># OpenAI API Configuration
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', 'your-key-here')
+
+# LLM Configuration
+LLM_CONFIG = {
+    'model': 'gpt-4',                    # Tai 'gpt-4o', 'gpt-3.5-turbo'
+    'max_retries': 3,                    # Montako yritystä epäonnistumisen jälkeen
+    'timeout': 30,                       # Sekuntia per API-kutsu
+    'rate_limit_per_minute': 100,        # Max kutsuja per minuutti
+}</code></pre>
+                    </div>
+                    
+                    <h4>🔑 Ympäristömuuttujat (.env):</h4>
+                    <div class="code-block">
+<pre><code class="language-bash">OPENAI_API_KEY=sk-your-openai-key-here</code></pre>
+                    </div>
+                `
+            },
+            'mock-testaus': {
+                title: '🔄 Miten simuloida LLM-vastaus ilman API-krediittejä?',
+                content: `
+                    <h4>🎭 Mock-testaus kehityksessä:</h4>
+                    
+                    <div class="code-block">
+<pre><code class="language-python"># signals/test_llm_mock.py
+from unittest.mock import patch, MagicMock
+from signals.llm_agent import LLMSignalAnalyzer
+
+def test_llm_without_api():
+    # Mock OpenAI response
+    mock_response = MagicMock()
+    mock_response.choices[0].message.content = '''
+    {
+        "is_valid": true,
+        "confidence": 0.85,
+        "stop_loss": 1.12180,
+        "take_profit": 1.12750,
+        "risk_score": 25.0,
+        "reasoning": "Test signal analysis"
+    }
+    '''
+    
+    with patch('openai.OpenAI') as mock_openai:
+        mock_openai.return_value.chat.completions.create.return_value = mock_response
+        
+        analyzer = LLMSignalAnalyzer()
+        # Testaa analysoija mock-datalla
+        # ...</code></pre>
+                    </div>
+                    
+                    <h4>🛠️ Development Override:</h4>
+                    
+                    <div class="code-block">
+<pre><code class="language-python"># settings_local.py (kehityksessä)
+class MockLLMAnalyzer:
+    def analyze_signal(self, signal):
+        return LLMAnalysisResult(
+            is_valid=True,
+            confidence=0.80,
+            stop_loss=signal.entry_price - Decimal('0.00030'),
+            take_profit=signal.entry_price + Decimal('0.00050'),
+            reasoning="Mock analysis for development"
+        )
+
+# Korvaa todellinen analyzeri kehityksessä
+if DEBUG:
+    LLMSignalAnalyzer = MockLLMAnalyzer</code></pre>
+                    </div>
+                `
+            },
+            'integraatiot': {
+                title: '🧩 Miten tämä integroituu muihin moduuleihin?',
+                content: `
+                    <h4>🔗 Riippuvuudet:</h4>
+                    
+                    <div class="code-block">
+<pre><code class="language-python"># TARVITSEE:
+from .models import MQL5Signal          # Signal-data
+from django.conf import settings        # Konfiguraatio
+import openai                           # LLM API
+
+# KÄYTTÄVÄT TÄTÄ:
+from .llm_agent import analyze_signal_with_llm    # webhooks.py
+from .llm_agent import LLMSignalAnalyzer          # views.py</code></pre>
+                    </div>
+                    
+                    <h4>📡 API-endpointit jotka käyttävät LLM Agentia:</h4>
+                    
+                    <ol>
+                        <li><strong>Yksittäinen analyysi:</strong><br>
+                            <code>POST /api/v1/signals/{id}/analyze_with_llm/</code></li>
+                        <li><strong>Massaanalyysi:</strong><br>
+                            <code>POST /api/v1/signals/bulk_analyze_llm/</code></li>
+                        <li><strong>Automaattinen webhook:</strong><br>
+                            <code>POST /api/v1/pure-signal/?auto_llm=true</code></li>
+                        <li><strong>Tilastot:</strong><br>
+                            <code>GET /api/v1/signals/llm_stats/</code></li>
+                    </ol>
+                    
+                    <h4>🔄 Datan virtaus:</h4>
+                    <div class="flow-diagram">
+                        <div class="flow-step">Signal Model</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">LLM Agent</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">Analysis Result</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">Signal Update</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">MCP Pipeline</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">MT5 Execution</div>
+                    </div>
+                `
+            },
+            'kehitys': {
+                title: '🚀 Miten kehitän tätä edelleen?',
+                content: `
+                    <h4>🎯 Mahdolliset parannukset:</h4>
+                    
+                    <h4>1. <strong>Prompt Engineering</strong></h4>
+                    <div class="code-block">
+<pre><code class="language-python"># Parenna promptia signals/llm_agent.py:158
+def _create_analysis_prompt(self, signal_data):
+    # Lisää markkinaolosuhteet
+    # Lisää tekninen analyysi
+    # Lisää aikaperusteinen filtterointi</code></pre>
+                    </div>
+                    
+                    <h4>2. <strong>Caching & Performance</strong></h4>
+                    <div class="code-block">
+<pre><code class="language-python"># Tallenna samankaltaisten signaalien tulokset
+@cache.memoize(timeout=300)
+def analyze_similar_signals(symbol, direction, price_range):
+    # ...</code></pre>
+                    </div>
+                    
+                    <h4>3. <strong>Multi-model Support</strong></h4>
+                    <div class="code-block">
+<pre><code class="language-python"># Käytä useita malleja rinnakkain
+class EnsembleLLMAnalyzer:
+    def __init__(self):
+        self.models = ['gpt-4', 'claude-3', 'gemini-pro']
+    
+    def analyze_with_consensus(self, signal):
+        # Yhdistä usean mallin tulokset</code></pre>
+                    </div>
+                    
+                    <h4>4. <strong>Real-time Market Data</strong></h4>
+                    <div class="code-block">
+<pre><code class="language-python"># Integroi live market data
+def _get_current_market_conditions(self, symbol):
+    # ATR, ADX, volatility, news events
+    # Paranna analyysin tarkkuutta</code></pre>
+                    </div>
+                    
+                    <h4>🔬 A/B Testing Framework:</h4>
+                    <div class="code-block">
+<pre><code class="language-python"># Vertaile eri prompteja/malleja
+class LLMExperiment:
+    def compare_prompts(self, signal, prompt_a, prompt_b):
+        # Mittaa suorituskykyä
+        # Kerää feedback
+        # Optimoi automaattisesti</code></pre>
+                    </div>
+                `
+            },
+            'vahvuudet': {
+                title: '🏆 Miksi tämä rakenne on älykäs?',
+                content: `
+                    <h4>✅ <strong>Vahvuudet:</strong></h4>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">🧠</div>
+                            <div class="stat-label">Älykäs päätöksenteko - GPT-4 ymmärtää markkinoiden monimutkaisuutta</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">🔄</div>
+                            <div class="stat-label">Modulaarinen - Voi vaihtaa mallia tai logiikkaa helposti</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">📊</div>
+                            <div class="stat-label">Mitattava - Kaikki päätökset tallennetaan ja voidaan analysoida</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">⚡</div>
+                            <div class="stat-label">Nopea - Rate limiting ja caching optimoi suorituskykyä</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">🛡️</div>
+                            <div class="stat-label">Turvallinen - Validointi ja retry-logiikka estää virheet</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">📈</div>
+                            <div class="stat-label">Skaalautuva - Helppo lisätä uusia ominaisuuksia</div>
+                        </div>
+                    </div>
+                    
+                    <h4>🎯 <strong>Business Logic:</strong></h4>
+                    <div class="highlight-box">
+                        <h3 style="text-align: center;">Human Trader Experience + AI Speed + Consistent Execution = Profitable Trading</h3>
+                    </div>
+                    
+                    <p><strong>LLM Agent</strong> tuo <strong>inhimillisen intuition</strong> automatisoidulle kaupankäynnille - se "näkee" samoja kuvioita kuin kokenut trader, mutta tekee päätökset millisekunnissa ja 24/7.</p>
+                    
+                    <h4>🔮 <strong>Tulevaisuuden visio:</strong></h4>
+                    <ul>
+                        <li><strong>Koneoppiminen</strong> omista tuloksista</li>
+                        <li><strong>Real-time</strong> markkinadatan integrointi</li>
+                        <li><strong>Multi-asset</strong> tuki (kryptot, osakkeet, hyödykkeet)</li>
+                        <li><strong>Sentiment analysis</strong> uutisista ja sosiaalisesta mediasta</li>
+                    </ul>
+                `
+            },
+            'yhteenveto': {
+                title: '📞 Yhteenveto & Next Steps',
+                content: `
+                    <h4>🎓 <strong>Mitä nyt osaat:</strong></h4>
+                    
+                    <div class="info-box">
+                        <ul>
+                            <li>✅ Ymmärrät LLM Agentin roolin MikroBotissa</li>
+                            <li>✅ Tiedät miten testata ja debugata sitä</li>
+                            <li>✅ Osaat tulkita lokeja ja virheitä</li>
+                            <li>✅ Voit kehittää sitä edelleen</li>
+                        </ul>
+                    </div>
+                    
+                    <h4>🚀 <strong>Seuraavat askeleet:</strong></h4>
+                    
+                    <ol>
+                        <li><strong>Testaa</strong> LLM Agent omilla signaaleillasi</li>
+                        <li><strong>Monitoroi</strong> sen suorituskykyä production-ympäristössä</li>
+                        <li><strong>Optimoi</strong> prompt engineeringillä parempia tuloksia varten</li>
+                        <li><strong>Analysoi</strong> LLM-tilastoja säännöllisesti</li>
+                        <li><strong>Kehitä</strong> uusia ominaisuuksia tarpeen mukaan</li>
+                    </ol>
+                    
+                    <div class="highlight-box">
+                        <h3 style="text-align: center;"><em>Olet nyt MikroBot LLM Agentin Superuser! 💪</em></h3>
+                    </div>
+                    
+                    <div class="warning-box">
+                        <p><strong>Muista:</strong> Tämä moduuli on <strong>kriittinen</strong> - se päättää mitkä signaalit hyväksytään kaupankäyntiin. Testaa aina perusteellisesti ennen production-käyttöä.</p>
+                    </div>
+                    
+                    <h4>📋 Quick Reference - Tärkeimmät komennot:</h4>
+                    
+                    <div class="code-block">
+<pre><code class="language-bash"># Testaa yksittäinen signaali
+python manage.py shell -c "from signals.llm_agent import analyze_signal_with_llm; print(analyze_signal_with_llm('signal-id-here'))"
+
+# Katso LLM-tilastoja  
+curl "http://localhost:8000/api/v1/signals/llm_stats/"
+
+# Lähetä testisignaali automaattisella LLM-analyysillä
+curl -X POST "http://localhost:8000/api/v1/pure-signal/?auto_llm=true" -H "Content-Type: application/json" -d '{"symbol":"EURUSD","direction":"BUY","trigger_price":1.1245}'</code></pre>
+                    </div>
+                    
+                    <div class="highlight-box" style="text-align: center;">
+                        <h3><strong>Onnea kaupankäyntiin! 🎯📈</strong></h3>
+                    </div>
+                `
+            }
+        };
+
+        function LLMAgentManual() {
+            const [searchTerm, setSearchTerm] = useState('');
+            const [activeSection, setActiveSection] = useState('mita-tama-tekee');
+            const contentRef = useRef(null);
+
+            const filteredContent = React.useMemo(() => {
+                if (!searchTerm) return contentData;
+                
+                const filtered = {};
+                Object.keys(contentData).forEach(key => {
+                    const section = contentData[key];
+                    const searchLower = searchTerm.toLowerCase();
+                    const titleMatch = section.title.toLowerCase().includes(searchLower);
+                    const contentMatch = section.content.toLowerCase().includes(searchLower);
+                    
+                    if (titleMatch || contentMatch) {
+                        let highlightedContent = section.content;
+                        if (contentMatch) {
+                            const regex = new RegExp(`(${searchTerm})`, 'gi');
+                            highlightedContent = section.content.replace(regex, '<span class="search-highlight">$1</span>');
+                        }
+                        filtered[key] = {
+                            ...section,
+                            content: highlightedContent
+                        };
+                    }
+                });
+                return filtered;
+            }, [searchTerm]);
+
+            const filteredToc = React.useMemo(() => {
+                if (!searchTerm) return tocData;
+                return tocData.filter(item => 
+                    Object.keys(filteredContent).includes(item.id)
+                );
+            }, [filteredContent, searchTerm]);
+
+            const scrollToSection = (sectionId) => {
+                setActiveSection(sectionId);
+                const element = document.getElementById(sectionId);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                }
+            };
+
+            useEffect(() => {
+                if (window.Prism) {
+                    window.Prism.highlightAll();
+                }
+            }, [filteredContent]);
+
+            useEffect(() => {
+                const observer = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                setActiveSection(entry.target.id);
+                            }
+                        });
+                    },
+                    { threshold: 0.5 }
+                );
+
+                const sections = document.querySelectorAll('.section');
+                sections.forEach((section) => observer.observe(section));
+
+                return () => observer.disconnect();
+            }, []);
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <h1>🤖 LLM Agent - Owners Manual</h1>
+                        <div className="subtitle">MikroBot Trading Signal Analysis Module</div>
+                    </div>
+                    
+                    <div className="main-layout">
+                        <div className="sidebar">
+                            <input
+                                type="text"
+                                className="search-box"
+                                placeholder="🔍 Hae sisällöstä..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                            
+                            <nav>
+                                <ul className="toc">
+                                    {filteredToc.map((item) => (
+                                        <li key={item.id} className="toc-item">
+                                            <a
+                                                href={`#${item.id}`}
+                                                className={`toc-link level-${item.level} ${activeSection === item.id ? 'active' : ''}`}
+                                                onClick={(e) => {
+                                                    e.preventDefault();
+                                                    scrollToSection(item.id);
+                                                }}
+                                            >
+                                                {item.title}
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </nav>
+                        </div>
+                        
+                        <div className="content" ref={contentRef}>
+                            {Object.keys(filteredContent).length === 0 ? (
+                                <div className="no-results">
+                                    <h3>🔍 Ei hakutuloksia</h3>
+                                    <p>Kokeile eri hakusanoja tai tyhjennä hakukenttä.</p>
+                                </div>
+                            ) : (
+                                Object.keys(filteredContent).map((key) => {
+                                    const section = filteredContent[key];
+                                    return (
+                                        <div key={key} id={key} className="section">
+                                            <h2 dangerouslySetInnerHTML={{ __html: section.title }} />
+                                            <div dangerouslySetInnerHTML={{ __html: section.content }} />
+                                        </div>
+                                    );
+                                })
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<LLMAgentManual />, document.getElementById('root'));
+    </script>
+</body>
+</html>

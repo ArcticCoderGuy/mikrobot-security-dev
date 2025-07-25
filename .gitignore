@@ -1,125 +1,64 @@
-# Django
-*.log
-*.pot
-*.pyc
-__pycache__/
-local_settings.py
-db.sqlite3
-db.sqlite3-journal
-media/
+# MikroBot Security - Critical Files 
+# NEVER commit these files to version control
 
-# Python
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-
-# Virtual Environment
-venv/
-env/
-ENV/
-.venv/
-.env/
-
-# Environment variables
+# Environment variables with secrets
 .env
 .env.local
 .env.production
 .env.staging
 
-# Django settings
-local_settings.py
-secret_key.txt
-
-# Static files (collected by Django)
+# Django
+*.pyc
+__pycache__/
+*.log
+*.pid
+db.sqlite3
+db.sqlite3-journal
+media/
 staticfiles/
-static_root/
 
-# Media files
-media_root/
-
-# IDE
+# Local development
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
 
-# OS
+# MacOS
 .DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
+
+# Windows
 Thumbs.db
+Desktop.ini
 
-# Database
-*.sqlite
-*.sqlite3
-*.db
-
-# Redis dump
-dump.rdb
-
-# Celery
-celerybeat-schedule
-celerybeat.pid
-
-# Coverage reports
-htmlcov/
+# Python
+*.egg-info/
+dist/
+build/
 .coverage
-.coverage.*
-coverage.xml
-*.cover
-.hypothesis/
 .pytest_cache/
+.mypy_cache/
+.python-version
 
-# Translations
-*.mo
+# Virtual environments
+venv/
+env/
+ENV/
 
-# Django migrations (optional - comment out if you want to track them)
-# */migrations/*.py
-# !*/migrations/__init__.py
+# Logs and temporary files
+*.log
+*.tmp
+server.log
+hansei_log.json
+qa_results.json
 
-# Node modules (if using frontend build tools)
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Webpack
-webpack-stats.json
-
-# API Keys and secrets
-credentials.json
+# Security sensitive files
 *.key
 *.pem
+*.crt
+secrets.txt
 
 # Trading specific
-signals/
-trades/
-analytics_data/
-
-# Kafka logs
-kafka-logs/
-
-# Backup files
-*.bak
-*.backup
+mt5_credentials.txt
+api_keys.txt
+EOF < /dev/null

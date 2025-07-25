@@ -24,12 +24,16 @@ load_dotenv(BASE_DIR / '.env')
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv('SECRET_KEY', 'fallback-insecure-key-for-development-only')
+# No fallback - SECRET_KEY must be set in environment
+SECRET_KEY = os.getenv('SECRET_KEY')
+if not SECRET_KEY:
+    raise ValueError('SECRET_KEY environment variable must be set')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
+# Production-ready ALLOWED_HOSTS - customize for deployment
+ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,testserver').split(',')
 
 # CSRF Protection - Above Robust™ Security
 CSRF_TRUSTED_ORIGINS = [
@@ -195,8 +199,11 @@ CORS_ALLOW_HEADERS = [
     'x-requested-with',
 ]
 
-# OpenAI API Configuration
-OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', 'your-openai-key-here')
+# OpenAI API Configuration - No fallback for security
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
+if not OPENAI_API_KEY:
+    import warnings
+    warnings.warn('OPENAI_API_KEY not set - LLM features will be disabled')
 
 # LLM Configuration
 LLM_CONFIG = {
@@ -206,11 +213,11 @@ LLM_CONFIG = {
     'rate_limit_per_minute': 100,
 }
 
-# MetaTrader 5 Configuration
+# MetaTrader 5 Configuration - Secure, no fallbacks
 MT5_CONFIG = {
-    'login': int(os.getenv('MT5_LOGIN', '0')),
-    'password': os.getenv('MT5_PASSWORD', ''),
-    'server': os.getenv('MT5_SERVER', ''),
+    'login': int(os.getenv('MT5_LOGIN', '0')) if os.getenv('MT5_LOGIN') else None,
+    'password': os.getenv('MT5_PASSWORD'),  # No fallback for security
+    'server': os.getenv('MT5_SERVER'),      # No fallback for security
     'timeout': 10000,
     'portable': False,
     'default_volume': 0.01,
@@ -218,6 +225,11 @@ MT5_CONFIG = {
     'deviation': 20,
     'magic_number': 20250117,
 }
+
+# Validate MT5 configuration
+if not all([MT5_CONFIG['login'], MT5_CONFIG['password'], MT5_CONFIG['server']]):
+    import warnings
+    warnings.warn('MT5 credentials not properly configured - trading features will be disabled')
 
 # Kafka Configuration for MCP Integration
 KAFKA_CONFIG = {
@@ -240,3 +252,24 @@ MCP_CONFIG = {
 # INTERNAL_IPS = [
 #     '127.0.0.1',
 # ]
+
+# Security Settings - Above Robust™ Configuration
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+
+# HTTPS and SSL settings from environment
+SECURE_SSL_REDIRECT = os.getenv('SECURE_SSL_REDIRECT', 'False').lower() == 'true'
+SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '0'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
+SECURE_HSTS_PRELOAD = SECURE_HSTS_SECONDS > 0
+
+# Cookie Security 
+SESSION_COOKIE_SECURE = os.getenv('SESSION_COOKIE_SECURE', 'False').lower() == 'true'
+CSRF_COOKIE_SECURE = os.getenv('CSRF_COOKIE_SECURE', 'False').lower() == 'true'
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_HTTPONLY = True
+
+# Additional Security Headers
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https') if SECURE_SSL_REDIRECT else None
