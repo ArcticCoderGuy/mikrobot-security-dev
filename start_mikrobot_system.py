@@ -10,7 +10,7 @@ import sys
 import time
 import json
 import requests
-from kafka import KafkaProducer, KafkaConsumer
+from confluent_kafka import Producer as KafkaProducer, Consumer as KafkaConsumer
 import logging
 from datetime import datetime
 

@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Dict, Optional, Tuple
 from dataclasses import dataclass
 
-from kafka import KafkaProducer
+from confluent_kafka import Producer as KafkaProducer
 from django.conf import settings
 from django.utils import timezone
 
