@@ -45,10 +45,34 @@ CSRF_TRUSTED_ORIGINS = [
     # 'https://yourdomain.com',
 ]
 
+# CORS Settings for React Frontend Integration
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:3001",
+    "http://127.0.0.1:3001",
+]
+
+CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_ALL_ORIGINS = False
+
+CORS_ALLOWED_HEADERS = [
+    'accept',
+    'accept-encoding',
+    'authorization',
+    'content-type',
+    'dnt',
+    'origin',
+    'user-agent',
+    'x-csrftoken',
+    'x-requested-with',
+]
+
 
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',  # WebSocket ASGI server
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -60,14 +84,14 @@ INSTALLED_APPS = [
     'rest_framework',
     'corsheaders',
     'django_filters',
+    'channels',  # WebSocket support
     # 'debug_toolbar',  # Poistettu väliaikaisesti
     
     # Local apps
     'dashboard',
     'signals',
     'trading',
-    'analytics',
-    'notifications',
+    'notifications',  # Contains alert notification system
     'core',
 ]
 
@@ -101,6 +125,21 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'mikrobot_mcp.wsgi.application'
+
+# ASGI Configuration for WebSocket support
+ASGI_APPLICATION = 'mikrobot_mcp.asgi.application'
+
+# Redis Configuration for Django Channels
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels_redis.core.RedisChannelLayer',
+        'CONFIG': {
+            "hosts": [('127.0.0.1', 6379)],
+            "capacity": 1500,
+            "expiry": 10,
+        },
+    },
+}
 
 
 # Database
@@ -159,7 +198,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# REST Framework configuration
+# REST Framework configuration - Enhanced for React Integration
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.TokenAuthentication',
@@ -168,11 +207,29 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
+    'DEFAULT_RENDERER_CLASSES': [
+        'rest_framework.renderers.JSONRenderer',
+        'rest_framework.renderers.BrowsableAPIRenderer',
+    ],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 50,
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle'
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '100/hour',
+        'user': '1000/hour',
+        'trading': '60/minute',
+    },
+    'DEFAULT_VERSIONING_CLASS': 'rest_framework.versioning.NamespaceVersioning',
+    'DEFAULT_VERSION': 'v1',
+    'ALLOWED_VERSIONS': ['v1'],
+    'DEFAULT_SCHEMA_CLASS': 'rest_framework.schemas.coreapi.AutoSchema',
+    'EXCEPTION_HANDLER': 'core.error_handling.custom_exception_handler',
 }
 
-# CORS settings - Above Robust™ Security
+# CORS settings - Above Robust™ Security + React Optimization
 # Only allow specific origins for security
 CORS_ALLOW_ALL_ORIGINS = False
 
@@ -180,13 +237,16 @@ CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",      # React dev server
     "http://127.0.0.1:3000",      # React dev server (IP)
+    "http://localhost:3001",      # React alternate port
+    "http://127.0.0.1:3001",      # React alternate port (IP)
     "http://localhost:8000",      # Django admin
     "http://127.0.0.1:8000",      # Django admin (IP)
     # Add production domains here when deployed
 ]
 
-# Additional CORS security settings
+# Additional CORS security settings for React
 CORS_ALLOW_CREDENTIALS = True
+CORS_PREFLIGHT_MAX_AGE = 86400  # 24 hours cache for preflight
 CORS_ALLOW_HEADERS = [
     'accept',
     'accept-encoding',
@@ -197,6 +257,16 @@ CORS_ALLOW_HEADERS = [
     'user-agent',
     'x-csrftoken',
     'x-requested-with',
+    'x-api-version',
+    'x-requested-by',
+    'cache-control',
+]
+
+CORS_EXPOSE_HEADERS = [
+    'content-length',
+    'x-api-version',
+    'x-rate-limit-remaining',
+    'x-rate-limit-limit',
 ]
 
 # OpenAI API Configuration - No fallback for security
@@ -207,10 +277,14 @@ if not OPENAI_API_KEY:
 
 # LLM Configuration
 LLM_CONFIG = {
-    'model': 'gpt-4',
-    'max_retries': 3,
-    'timeout': 30,
-    'rate_limit_per_minute': 100,
+    'model': os.getenv('LLM_MODEL', 'gpt-4'),
+    'max_retries': int(os.getenv('LLM_MAX_RETRIES', '3')),
+    'timeout': int(os.getenv('LLM_TIMEOUT', '30')),
+    'rate_limit_per_minute': int(os.getenv('LLM_RATE_LIMIT', '100')),
+    # Enhanced configuration
+    'temperature': float(os.getenv('LLM_TEMPERATURE', '0.1')),
+    'max_tokens': int(os.getenv('LLM_MAX_TOKENS', '2000')),
+    'presence_penalty': float(os.getenv('LLM_PRESENCE_PENALTY', '0.1')),
 }
 
 # MetaTrader 5 Configuration - Secure, no fallbacks
@@ -238,6 +312,12 @@ KAFKA_CONFIG = {
     'group_id': os.getenv('KAFKA_GROUP_ID', 'mikrobot_django'),
     'auto_offset_reset': 'latest',
     'enable_auto_commit': True,
+    # Performance optimizations
+    'max_poll_records': 100,
+    'session_timeout_ms': 10000,
+    'heartbeat_interval_ms': 3000,
+    'fetch_min_bytes': 1024,
+    'fetch_max_wait_ms': 500,
 }
 
 # MCP Integration Settings
@@ -270,6 +350,21 @@ CSRF_COOKIE_SECURE = os.getenv('CSRF_COOKIE_SECURE', 'False').lower() == 'true'
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
 
-# Additional Security Headers
+# Additional Security Headers + API Response Headers
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https') if SECURE_SSL_REDIRECT else None
+
+# API Response Configuration
+API_RESPONSE_HEADERS = {
+    'X-API-Version': 'v1.0',
+    'X-Powered-By': 'MikroBot-Trading-Factory',
+    'X-Performance-Target': '<50ms',
+    'Cache-Control': 'no-cache, no-store, must-revalidate',
+    'Pragma': 'no-cache',
+    'Expires': '0',
+}
+
+# Performance Settings for React Integration
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5242880  # 5MB
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 1000
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2621440  # 2.5MB
