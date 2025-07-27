@@ -3,7 +3,7 @@ from rest_framework.routers import DefaultRouter
 from . import views
 
 router = DefaultRouter()
-router.register(r'trades', views.TradeViewSet)
+router.register(r'db-trades', views.TradeViewSet)  # Changed from 'trades' to avoid conflict
 router.register(r'sessions', views.TradingSessionViewSet)
 
 urlpatterns = [

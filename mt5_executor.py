@@ -27,7 +27,7 @@ class MT5Executor:
     Enhanced with connection pooling and error recovery
     """
     
-    def __init__(self, account: int = 107033449, max_retries: int = 3, retry_delay: float = 1.0):
+    def __init__(self, account: int = 107033913, max_retries: int = 3, retry_delay: float = 1.0):
         """Initialize MT5 connection and Kafka consumers with enhanced error handling"""
         
         # MT5 initialization with automatic fallback

@@ -55,3 +55,4 @@ const StatusIndicator = ({
 }
 
 export default StatusIndicator
+export { StatusIndicator }

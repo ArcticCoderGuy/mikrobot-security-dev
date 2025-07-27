@@ -14,6 +14,13 @@ from .mt5_demo_api import (
     close_demo_position,
     demo_trading_dashboard
 )
+from .live_mt5_api import (
+    LiveAccountManagementView,
+    LiveAccountDataView,
+    LiveTradesView,
+    TradeActionView,
+    LiveServiceControlView
+)
 
 app_name = 'dashboard'
 
@@ -45,4 +52,12 @@ urlpatterns = [
     path('api/mt5/positions/', demo_account_positions, name='demo_account_positions'),
     path('api/mt5/close-position/', close_demo_position, name='close_demo_position'),
     path('api/mt5/dashboard/', demo_trading_dashboard, name='demo_trading_dashboard'),
+    
+    # Live MT5 Trading API endpoints - Real-time Account Management
+    path('api/live/accounts/', LiveAccountManagementView.as_view(), name='live_account_management'),
+    path('api/live/accounts/<int:login>/', LiveAccountDataView.as_view(), name='live_account_data'),
+    path('api/live/trades/', LiveTradesView.as_view(), name='live_trades'),
+    path('api/live/trades/<int:login>/', LiveTradesView.as_view(), name='live_account_trades'),
+    path('api/live/actions/', TradeActionView.as_view(), name='live_trade_actions'),
+    path('api/live/service/', LiveServiceControlView.as_view(), name='live_service_control'),
 ]

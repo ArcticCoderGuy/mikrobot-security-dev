@@ -28,13 +28,13 @@ class MT5Mock:
     
     def __init__(self):
         self.mock_account = {
-            'login': 107033449,
+            'login': 107033913,
             'balance': 100000.0,
-            'equity': 100022.83,
+            'equity': 100032.00,
             'margin': 0.0,
-            'free_margin': 100022.83,
+            'free_margin': 100032.00,
             'margin_level': 0.0,
-            'profit': 22.83,
+            'profit': 32.00,
             'server': 'Ava-Demo',
             'currency': 'USD'
         }
@@ -197,7 +197,7 @@ class MT5ConnectionManager:
     Ensures system continues operating even with MT5 password issues
     """
     
-    def __init__(self, account: int = 107033449, password: str = None, server: str = None):
+    def __init__(self, account: int = 107033913, password: str = None, server: str = None):
         self.account = account
         self.password = password
         self.server = server
@@ -345,7 +345,7 @@ class MT5ConnectionManager:
 # Global connection manager instance
 _connection_manager = None
 
-def get_mt5_connection(account: int = 107033449, password: str = None, server: str = None):
+def get_mt5_connection(account: int = 107033913, password: str = None, server: str = None):
     """Get MT5 connection manager instance (singleton pattern)"""
     global _connection_manager
     

@@ -12,7 +12,7 @@ import {
   Activity,
 } from 'lucide-react'
 import { useQuery } from 'react-query'
-import { systemApi } from '@/lib/api'
+import { systemApi, accountApi } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import StatusIndicator from './ui/StatusIndicator'
 import Button from './ui/Button'
@@ -30,7 +30,16 @@ const Header = ({ onMenuClick, sidebarCollapsed, onToggleSidebar }: HeaderProps)
     'system-status',
     systemApi.getStatus,
     {
-      refetchInterval: 30000, // Refetch every 30 seconds
+      refetchInterval: 5000, // Refetch every 5 seconds for live data
+      retry: 1,
+    }
+  )
+
+  const { data: accountBalance, refetch: refetchBalance } = useQuery(
+    'account-balance-header',
+    accountApi.getBalance,
+    {
+      refetchInterval: 5000, // Refetch every 5 seconds for live P&L
       retry: 1,
     }
   )
@@ -38,7 +47,7 @@ const Header = ({ onMenuClick, sidebarCollapsed, onToggleSidebar }: HeaderProps)
   const handleRefresh = async () => {
     setRefreshing(true)
     try {
-      await refetchStatus()
+      await Promise.all([refetchStatus(), refetchBalance()])
       // Add a small delay for better UX
       setTimeout(() => setRefreshing(false), 1000)
     } catch (error) {
@@ -131,15 +140,24 @@ const Header = ({ onMenuClick, sidebarCollapsed, onToggleSidebar }: HeaderProps)
 
         {/* Right section - Premium Actions */}
         <div className="flex items-center space-x-4">
-          {/* Session #14 Profit Display */}
+          {/* Live P&L Display */}
           <motion.div
             className="hidden sm:flex glass-effect px-4 py-2 rounded-xl border border-green-400/30"
             animate={{ scale: [1, 1.02, 1] }}
             transition={{ duration: 2, repeat: Infinity }}
           >
             <div className="text-center">
-              <div className="text-gradient-green font-bold text-sm">+$21.57</div>
-              <div className="text-white/70 text-xs">BTCUSD</div>
+              <div className={`font-bold text-sm ${
+                (accountBalance?.data?.profit || 0) >= 0 
+                  ? 'text-gradient-green' 
+                  : 'text-red-400'
+              }`}>
+                {(accountBalance?.data?.profit || 0) >= 0 ? '+' : ''}
+                €{(accountBalance?.data?.profit || 0).toFixed(2)}
+              </div>
+              <div className="text-white/70 text-xs">
+                {accountBalance?.live ? 'LIVE P&L' : 'MOCK'}
+              </div>
             </div>
           </motion.div>
 

@@ -225,19 +225,19 @@ const TradingSignals = () => {
                 <div className="glass-effect p-3 rounded-xl border border-white/20">
                   <div className="text-white/70 text-xs mb-1">Entry Price</div>
                   <div className="font-mono text-white font-bold">
-                    {(signal.entry_price || signal.entry || 117910.72).toFixed(5)}
+                    {Number(signal.entry_price || signal.entry || 117910.72).toFixed(5)}
                   </div>
                 </div>
                 <div className="glass-effect p-3 rounded-xl border border-red-400/30">
                   <div className="text-white/70 text-xs mb-1">Stop Loss</div>
                   <div className="font-mono text-red-400 font-bold">
-                    {(signal.stop_loss || signal.stopLoss || 117850.00).toFixed(5)}
+                    {Number(signal.stop_loss || signal.stopLoss || 117850.00).toFixed(5)}
                   </div>
                 </div>
                 <div className="glass-effect p-3 rounded-xl border border-green-400/30">
                   <div className="text-white/70 text-xs mb-1">Take Profit</div>
                   <div className="font-mono text-green-400 font-bold">
-                    {(signal.take_profit || signal.takeProfit || 117970.72).toFixed(5)}
+                    {Number(signal.take_profit || signal.takeProfit || 117970.72).toFixed(5)}
                   </div>
                 </div>
               </div>

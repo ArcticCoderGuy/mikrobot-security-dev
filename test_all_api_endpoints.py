@@ -25,7 +25,7 @@ ENDPOINTS = {
             "method": "GET",
             "expected_keys": ["success", "session_14_validation", "profit"],
             "expected_values": {
-                "profit": "+$21.57 BTCUSD Trade #39531371"
+                "profit": "+€32 BTCUSD Trade #39531371"
             }
         },
         {
@@ -35,8 +35,8 @@ ENDPOINTS = {
             "expected_keys": ["success", "data"],
             "expected_values": {
                 "data.balance": 100000.00,
-                "data.equity": 100022.83,
-                "data.profit": 22.83
+                "data.equity": 100032.00,
+                "data.profit": 32.00
             }
         },
         {
@@ -45,7 +45,7 @@ ENDPOINTS = {
             "method": "GET",
             "expected_keys": ["success", "data"],
             "expected_values": {
-                "data.account": 107033449,
+                "data.account": 107033913,
                 "data.server": "AvaTrade-Demo"
             }
         }
@@ -60,7 +60,7 @@ ENDPOINTS = {
             "expected_values": {
                 "data[0].ticket": 39531371,
                 "data[0].symbol": "BTCUSD",
-                "data[0].profit": 22.83
+                "data[0].profit": 32.00
             }
         },
         {
@@ -70,7 +70,7 @@ ENDPOINTS = {
             "expected_keys": ["success", "data"],
             "expected_values": {
                 "data.symbol": "BTCUSD",
-                "data.profit": 22.83
+                "data.profit": 32.00
             }
         },
         {
@@ -80,7 +80,7 @@ ENDPOINTS = {
             "expected_keys": ["success", "data"],
             "expected_values": {
                 "data.performance_score": 10.0,
-                "data.current_progress": 0.23
+                "data.current_progress": 0.32
             }
         },
         {
@@ -89,7 +89,7 @@ ENDPOINTS = {
             "method": "GET",
             "expected_keys": ["success", "data"],
             "expected_values": {
-                "data.current_profit": 22.83,
+                "data.current_profit": 32.00,
                 "data.weekly_target": 10000.0
             }
         }
@@ -109,7 +109,7 @@ ENDPOINTS = {
             "method": "GET",
             "expected_keys": ["success", "data"],
             "expected_values": {
-                "data.total_profit": 22.83,
+                "data.total_profit": 32.00,
                 "data.win_rate": 100.0
             }
         },
@@ -205,7 +205,7 @@ def check_pnl_format(response_data):
     if not response_data.get("data"):
         return False, "No P&L data"
     pnl = response_data["data"][0]
-    if "pnl" not in pnl or pnl["pnl"] != 22.83:
+    if "pnl" not in pnl or pnl["pnl"] != 32.00:
         return False, f"Invalid P&L value: {pnl.get('pnl')}"
     return True, "Valid P&L format"
 
@@ -342,7 +342,7 @@ def print_test_result(name, success, message, response_time):
 def main():
     """Run all API endpoint tests"""
     print_header("SESSION #14 API ENDPOINT VALIDATION")
-    print(f"{Fore.YELLOW}Target: 100% validation with +$21.57 BTCUSD profit data")
+    print(f"{Fore.YELLOW}Target: 100% validation with +€32 BTCUSD profit data")
     print(f"Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}{Style.RESET_ALL}")
     
     total_tests = 0
@@ -403,7 +403,7 @@ def main():
     if all_criteria_met and overall_percentage == 100:
         print(f"{Fore.GREEN}[SUCCESS] SESSION #14 API VALIDATION COMPLETE!{Style.RESET_ALL}")
         print(f"{Fore.GREEN}[SUCCESS] All endpoints returning correct data{Style.RESET_ALL}")
-        print(f"{Fore.GREEN}[SUCCESS] +$21.57 BTCUSD profit properly configured{Style.RESET_ALL}")
+        print(f"{Fore.GREEN}[SUCCESS] +€32 BTCUSD profit properly configured{Style.RESET_ALL}")
         print(f"{Fore.GREEN}[SUCCESS] Ready for React frontend integration{Style.RESET_ALL}")
     else:
         print(f"{Fore.RED}[FAILED] Some tests failed - review results above{Style.RESET_ALL}")

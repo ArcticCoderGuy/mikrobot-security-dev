@@ -24,9 +24,10 @@ interface SidebarProps {
 
 const navigation = [
   { name: '🏠 Dashboard', href: '/', icon: Home, glow: 'hover:shadow-glow-blue' },
-  { name: '📊 Live Trades', href: '/trades', icon: TrendingUp, glow: 'hover:shadow-glow-green' },
+  { name: '📈 Live Trading', href: '/live', icon: Activity, glow: 'hover:shadow-glow-green' },
+  { name: '📊 Trade History', href: '/trades', icon: TrendingUp, glow: 'hover:shadow-glow-blue' },
   { name: '⚡ BOS Signals', href: '/signals', icon: Signal, glow: 'hover:shadow-glow-blue' },
-  { name: '📈 Analytics', href: '/analytics', icon: BarChart3, glow: 'hover:shadow-glow-blue' },
+  { name: '📊 Analytics', href: '/analytics', icon: BarChart3, glow: 'hover:shadow-glow-blue' },
   { name: '⚙️ Settings', href: '/settings', icon: Settings, glow: 'hover:shadow-glow-blue' },
 ]
 

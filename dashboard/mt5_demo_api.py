@@ -26,7 +26,7 @@ def mt5_demo_status(request):
     try:
         # Create MT5 executor with demo config
         config = MT5ConnectionConfig(
-            login=107033449,  # Ava-Demo 1-MT5
+            login=107033913,  # Ava-Demo 1-MT5
             password='demo_password',
             server='Ava-Demo 1-MT5'
         )
@@ -103,7 +103,7 @@ def test_demo_trade(request):
         
         # Get current price for SL/TP calculation
         config = MT5ConnectionConfig(
-            login=107033449,
+            login=107033913,
             password='demo_password', 
             server='Ava-Demo 1-MT5'
         )
@@ -144,7 +144,7 @@ def test_demo_trade(request):
                 stop_loss=Decimal(str(stop_loss)),
                 take_profit=Decimal(str(take_profit)),
                 timeframe='M1',
-                account=107033449,
+                account=107033913,
                 status='approved',
                 timestamp=timezone.now()
             )
@@ -198,7 +198,7 @@ def demo_account_positions(request):
     """
     try:
         config = MT5ConnectionConfig(
-            login=107033449,
+            login=107033913,
             password='demo_password',
             server='Ava-Demo 1-MT5'
         )
@@ -268,7 +268,7 @@ def close_demo_position(request):
             })
         
         config = MT5ConnectionConfig(
-            login=107033449,
+            login=107033913,
             password='demo_password',
             server='Ava-Demo 1-MT5'
         )
@@ -313,7 +313,7 @@ def demo_trading_dashboard(request):
     """
     try:
         config = MT5ConnectionConfig(
-            login=107033449,
+            login=107033913,
             password='demo_password',
             server='Ava-Demo 1-MT5'
         )
@@ -324,7 +324,7 @@ def demo_trading_dashboard(request):
         dashboard_data = {
             'connection': {
                 'status': 'connected' if connected else 'disconnected',
-                'account': 107033449,
+                'account': 107033913,
                 'server': 'Ava-Demo 1-MT5'
             },
             'account': {},
@@ -363,7 +363,7 @@ def demo_trading_dashboard(request):
         # Get recent signals
         from signals.models import MQL5Signal
         recent_signals = MQL5Signal.objects.filter(
-            account=107033449
+            account=107033913
         ).order_by('-timestamp')[:5]
         
         for signal in recent_signals:

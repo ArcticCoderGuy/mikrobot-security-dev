@@ -24,7 +24,14 @@
       "Bash(docker-compose:*)",
       "Bash(npx wave-accessibility-checker:*)",
       "Bash(if exist node_modules echo \"Node modules exist\" else echo \"No node_modules directory\")",
-      "Bash(rm:*)"
+      "Bash(rm:*)",
+      "Bash(docker:*)",
+      "Bash(daphne:*)",
+      "Bash(jps:*)",
+      "WebFetch(domain:localhost)",
+      "WebFetch(domain:themeforest.net)",
+      "Bash(set DJANGO_SETTINGS_MODULE=mikrobot_mcp.settings)",
+      "Bash(git pull:*)"
     ],
     "deny": []
   }

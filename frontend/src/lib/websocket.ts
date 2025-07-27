@@ -235,6 +235,34 @@ export function useAccountUpdates(callback: (data: any) => void) {
   }, [subscribe, callback])
 }
 
+// Live MT5 trading hooks
+export function useLiveMT5Updates(callback: (data: any) => void) {
+  const { subscribe } = useWebSocket('/ws/dashboard/')
+  
+  useEffect(() => {
+    const unsubscribe = subscribe('account_update', callback)
+    return unsubscribe
+  }, [subscribe, callback])
+}
+
+export function useLiveTradesData(callback: (data: any) => void) {
+  const { subscribe } = useWebSocket('/ws/trading/')
+  
+  useEffect(() => {
+    const unsubscribeTrades = subscribe('trades_update', callback)
+    return unsubscribeTrades
+  }, [subscribe, callback])
+}
+
+export function useLiveTradingStatus(callback: (data: any) => void) {
+  const { subscribe } = useWebSocket('/ws/trading/')
+  
+  useEffect(() => {
+    const unsubscribeStatus = subscribe('trading_status', callback)
+    return unsubscribeStatus
+  }, [subscribe, callback])
+}
+
 export function useEnterpriseUpdates(callback: (data: any) => void) {
   const { subscribe } = useWebSocket()
   

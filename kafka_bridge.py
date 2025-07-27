@@ -36,7 +36,7 @@ metrics = {
     'validation_failures': 0,
     'kafka_errors': 0,
     'latencies': [],  # Store last 100 latencies
-    'start_time': datetime.utcnow().isoformat()
+    'start_time': datetime.now().isoformat()
 }
 
 # Poka-Yoke validation rules
@@ -66,7 +66,7 @@ def receive_signal():
             return jsonify({'error': 'Validation failed', 'details': validation_errors}), 400
         
         # Enrich signal with metadata
-        signal['ucell_2_received_at'] = datetime.utcnow().isoformat()
+        signal['ucell_2_received_at'] = datetime.now().isoformat()
         signal['ucell_2_version'] = '1.0.0'
         
         # Send to Kafka
@@ -196,11 +196,14 @@ def get_metrics():
 def health_check():
     """Simple health check endpoint"""
     try:
-        # Check Kafka connection
-        producer.send('mikrobot.signals.raw', {'health_check': True})
+        # Check Kafka connection with proper message format
+        test_message = json.dumps({'health_check': True, 'timestamp': datetime.now().isoformat()})
+        producer.produce('mikrobot.signals.raw', test_message)
+        producer.flush(timeout=5)
         return jsonify({'status': 'healthy', 'kafka': 'connected'}), 200
-    except:
-        return jsonify({'status': 'unhealthy', 'kafka': 'disconnected'}), 503
+    except Exception as e:
+        logger.error(f"Kafka health check failed: {e}")
+        return jsonify({'status': 'unhealthy', 'kafka': 'disconnected', 'error': str(e)}), 503
 
 if __name__ == '__main__':
     logger.info("Starting U-Cell 2 - Kafka Bridge on port 5000...")

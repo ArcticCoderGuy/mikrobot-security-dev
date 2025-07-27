@@ -2,11 +2,16 @@ import { useEffect } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { useWebSocket } from './lib/websocket'
 import Layout from './components/Layout'
-import Dashboard from './pages/Dashboard'
+import Landing from './pages/Landing'
+import PremiumDashboard from './pages/PremiumDashboard'
+import PremiumDashboardV2 from './pages/PremiumDashboardV2'
 import Trades from './pages/Trades'
 import Signals from './pages/Signals'
 import Analytics from './pages/Analytics'
 import Settings from './pages/Settings'
+import SettingsV2 from './pages/SettingsV2'
+import { LiveTrading } from './pages/LiveTrading'
+import LiveTradingV2 from './pages/LiveTradingV2'
 import NotFound from './pages/NotFound'
 
 function App() {
@@ -16,7 +21,7 @@ function App() {
   useEffect(() => {
     console.log('🚀 MikroBot Premium Trading System - Glass Morphism UI Active')
     console.log('📡 WebSocket Status:', isConnected() ? 'Connected' : 'Connecting...')
-    console.log('💎 Session #14 Profit Data: +$21.57 BTCUSD')
+    console.log('💎 Session #14 Profit Data: +€32 BTCUSD (Live Account 107033913)')
   }, [isConnected])
 
   return (
@@ -34,12 +39,18 @@ function App() {
       {/* Content */}
       <div className="relative z-10">
         <Routes>
+          {/* Landing page without layout */}
+          <Route path="/landing" element={<Landing />} />
+          
+          {/* Main app with layout */}
           <Route path="/" element={<Layout />}>
-            <Route index element={<Dashboard />} />
+            <Route index element={<PremiumDashboardV2 />} />
+            <Route path="dashboard" element={<PremiumDashboardV2 />} />
             <Route path="trades" element={<Trades />} />
             <Route path="signals" element={<Signals />} />
             <Route path="analytics" element={<Analytics />} />
-            <Route path="settings" element={<Settings />} />
+            <Route path="live" element={<LiveTradingV2 />} />
+            <Route path="settings" element={<SettingsV2 />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

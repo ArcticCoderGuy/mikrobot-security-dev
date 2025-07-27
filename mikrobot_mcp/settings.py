@@ -41,6 +41,10 @@ CSRF_TRUSTED_ORIGINS = [
     'http://127.0.0.1:8000',
     'http://localhost:3000',  # React dev server
     'http://127.0.0.1:3000',  # React dev server (IP)
+    'http://localhost:3001',  # React alternate port
+    'http://127.0.0.1:3001',  # React alternate port (IP)
+    'http://localhost:3002',  # React premium port
+    'http://127.0.0.1:3002',  # React premium port (IP)
     # Add production domains here when deployed
     # 'https://yourdomain.com',
 ]
@@ -51,6 +55,8 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:3000",
     "http://localhost:3001",
     "http://127.0.0.1:3001",
+    "http://localhost:3002",
+    "http://127.0.0.1:3002",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
@@ -251,6 +257,8 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:3000",      # React dev server (IP)
     "http://localhost:3001",      # React alternate port
     "http://127.0.0.1:3001",      # React alternate port (IP)
+    "http://localhost:3002",      # React premium port
+    "http://127.0.0.1:3002",      # React premium port (IP)
     "http://localhost:8000",      # Django admin
     "http://127.0.0.1:8000",      # Django admin (IP)
     # Add production domains here when deployed
