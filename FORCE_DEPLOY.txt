@@ -1,0 +1,14 @@
+VERCEL DEPLOYMENT TRIGGER - 2025-01-27 19:47:00
+
+This file forces a new deployment to bypass Vercel's caching issue.
+
+Current requirements.txt should contain ONLY:
+- Django==4.2.7
+- djangorestframework==3.14.0
+- django-cors-headers==4.3.1
+- gunicorn==21.2.0
+- whitenoise==6.6.0
+
+NO psycopg2-binary or other problematic packages!
+
+Latest commit should be: 78d03f7
