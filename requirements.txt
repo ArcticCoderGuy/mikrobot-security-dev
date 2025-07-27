@@ -1,54 +1,17 @@
-# MikroBot Railway.app Production Requirements
-# Linux-compatible Django trading system
+# MikroBot Railway.app - Ultra Minimal Requirements
+# Essential packages only for immediate deployment
 
-# Django core
 Django==5.0.7
 djangorestframework==3.15.2
-
-# Database
 psycopg2-binary==2.9.7
 dj-database-url==2.1.0
-
-# API and CORS
 django-cors-headers==4.3.1
-django-filter==23.2
-djangorestframework-simplejwt==5.3.0
-
-# Background tasks
-celery==5.3.1
-redis==4.6.0
-
-# WebSocket and real-time messaging
-channels==4.2.2
-channels-redis==4.3.0
-daphne==4.2.1
-
-# Message queuing
-confluent-kafka==2.11.0
-
-# Configuration management
-python-decouple==3.8
-
-# Production dependencies
 gunicorn==21.2.0
 whitenoise==6.6.0
+python-decouple==3.8
 
-# System monitoring
-psutil==5.9.8
-
-# Authentication and security
-PyJWT==2.8.0
-
-# OpenAI integration
-openai==1.12.0
-
-# ML and Statistical Analysis (reduced for faster deployment)
-numpy==1.24.3
-pandas==2.0.3
-
-# REMOVED FOR LINUX COMPATIBILITY:
-# - MetaTrader5 (Windows-only, not available on Linux)
-# - matplotlib/plotly (large packages, can add later)
-# - scikit-learn (heavy ML, can add later)
-
-# NOTE: MT5 integration will use REST API or bridge instead of direct library
+# Will add more packages after successful deployment:
+# - celery, redis (background tasks)
+# - channels, daphne (WebSocket)
+# - confluent-kafka (message queue)
+# - numpy, pandas (data processing)
