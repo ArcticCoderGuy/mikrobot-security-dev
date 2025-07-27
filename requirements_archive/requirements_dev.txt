@@ -32,4 +32,4 @@ black==23.12.1
 isort==5.13.2
 
 # Basic dependencies
-requests==2.31.0
+requests==2.32.4
