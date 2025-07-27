@@ -23,7 +23,7 @@ pytest==7.4.2
 pytest-asyncio==0.21.1
 
 # Django (optional for monitoring - U-Cell 5)
-Django==5.0.7
+Django==4.2.22
 djangorestframework==3.14.0
 django-cors-headers==4.3.1
 
