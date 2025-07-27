@@ -1,0 +1,16 @@
+RAILWAY FORCE REBUILD - 2025-01-27 20:00:00
+
+Railway is using cached requirements.txt with MetaTrader5.
+This file forces a complete rebuild with minimal requirements.
+
+CURRENT REQUIREMENTS (NO MetaTrader5):
+- Django==5.0.7
+- djangorestframework==3.15.2
+- psycopg2-binary==2.9.7
+- dj-database-url==2.1.0
+- django-cors-headers==4.3.1
+- gunicorn==21.2.0
+- whitenoise==6.6.0
+- python-decouple==3.8
+
+This should build successfully on Railway.app Linux!

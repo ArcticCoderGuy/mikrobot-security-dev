@@ -1,0 +1,57 @@
+# Vercel deployment ignore file for MikroBot
+
+# Development files
+*.pyc
+__pycache__/
+.env
+.env.local
+.env.production
+
+# Database files
+db.sqlite3
+db.sqlite3-shm
+db.sqlite3-wal
+
+# Media files
+media/
+
+# Node modules (handled separately for frontend)
+node_modules/
+
+# Build artifacts
+*.egg-info/
+dist/
+build/
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Production files not needed for Vercel
+docker-compose*.yml
+Dockerfile*
+nginx/
+scripts/
+tests/
+archive/
+
+# Large dependencies not compatible with Vercel
+kafka_bridge.py
+mcp_agent.py
+*.bat
+*.sh
+
+# Development tools
+manage.py
+requirements.txt

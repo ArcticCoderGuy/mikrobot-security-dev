@@ -17,8 +17,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
+from . import views
 
 urlpatterns = [
+    path('', views.health_check, name='root_health_check'),
+    path('health/', views.health_check, name='health_check'),
     path('admin/', admin.site.urls),
     path('dashboard/', include('dashboard.urls')),
     path('api/', include('signals.urls')),  # API-polku lisätty
