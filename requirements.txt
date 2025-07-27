@@ -1,37 +1,8 @@
-# MikroBot Vercel-Compatible Requirements
-# Ultra-minimal dependencies for Vercel serverless deployment
+# MikroBot Vercel Deployment - Absolute Minimal
+# Only the most essential packages for Django API
 
-# Django core - LTS version for stability
 Django==4.2.7
 djangorestframework==3.14.0
-
-# Database adapter (SQLite built-in, no PostgreSQL)
-# psycopg2-binary removed - causes build failures on Vercel
-
-# API and CORS
 django-cors-headers==4.3.1
-
-# Configuration management  
-python-decouple==3.8
-
-# Production WSGI server
 gunicorn==21.2.0
-
-# Static files management
 whitenoise==6.6.0
-
-# Authentication (minimal)
-PyJWT==2.8.0
-
-# Essential data handling (lightweight versions)
-numpy==1.24.3
-
-# REMOVED FOR VERCEL COMPATIBILITY:
-# - confluent-kafka (C extensions, build failures)
-# - MetaTrader5 (Windows-specific, not available)
-# - channels/daphne (WebSocket not supported in serverless)
-# - celery/redis (background tasks not supported)
-# - psycopg2 (PostgreSQL not available on Vercel)
-# - matplotlib/plotly (too large for serverless functions)
-# - scikit-learn (large ML libraries cause timeout)
-# - pandas (too heavy for Vercel limits)
