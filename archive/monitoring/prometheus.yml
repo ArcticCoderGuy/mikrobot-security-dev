@@ -1,0 +1,101 @@
+# MikroBot Prometheus Configuration
+# Above Robust™ 99.9% Uptime Monitoring
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    environment: 'production'
+    cluster: 'mikrobot-trading'
+
+# Alert manager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+# Load rules once and periodically evaluate them according to the global 'evaluation_interval'
+rule_files:
+  - "/etc/prometheus/rules/*.yml"
+
+# Scrape configurations
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Django Backend Metrics
+  - job_name: 'mikrobot-backend'
+    metrics_path: '/api/v1/system/metrics/'
+    static_configs:
+      - targets: ['backend:8000']
+    scrape_interval: 5s
+    scrape_timeout: 3s
+
+  # React Frontend Metrics (if metrics endpoint exists)
+  - job_name: 'mikrobot-frontend'
+    static_configs:
+      - targets: ['frontend:3000']
+    scrape_interval: 30s
+
+  # Kafka Bridge (U-Cell 2) Metrics
+  - job_name: 'kafka-bridge'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['kafka-bridge:5000']
+    scrape_interval: 5s
+
+  # Nginx Reverse Proxy Metrics
+  - job_name: 'nginx'
+    static_configs:
+      - targets: ['nginx:9113']  # If nginx_exporter is used
+    scrape_interval: 10s
+
+  # Redis Metrics
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:6379']
+    scrape_interval: 10s
+
+  # Kafka Metrics (JMX)
+  - job_name: 'kafka'
+    static_configs:
+      - targets: ['kafka:9092']
+    scrape_interval: 15s
+
+  # System-level metrics (if node_exporter is available)
+  - job_name: 'node'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    scrape_interval: 10s
+
+  # Trading Performance Metrics (Custom)
+  - job_name: 'trading-performance'
+    metrics_path: '/api/v1/trading/metrics/'
+    static_configs:
+      - targets: ['backend:8000']
+    scrape_interval: 5s
+    scrape_timeout: 3s
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: 'mikrobot_.*'
+        target_label: __name__
+        replacement: '${1}'
+
+  # U-Cell Performance Monitoring
+  - job_name: 'u-cell-metrics'
+    metrics_path: '/api/v1/u-cell/metrics/'
+    static_configs:
+      - targets: ['backend:8000']
+    scrape_interval: 5s
+    params:
+      format: ['prometheus']
+
+# Remote write configuration (for production)
+# remote_write:
+#   - url: "https://your-remote-prometheus.com/api/v1/write"
+#     basic_auth:
+#       username: "username"
+#       password: "password"

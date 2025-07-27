@@ -129,17 +129,29 @@ WSGI_APPLICATION = 'mikrobot_mcp.wsgi.application'
 # ASGI Configuration for WebSocket support
 ASGI_APPLICATION = 'mikrobot_mcp.asgi.application'
 
-# Redis Configuration for Django Channels
-CHANNEL_LAYERS = {
-    'default': {
-        'BACKEND': 'channels_redis.core.RedisChannelLayer',
-        'CONFIG': {
-            "hosts": [('127.0.0.1', 6379)],
-            "capacity": 1500,
-            "expiry": 10,
+# Redis Configuration for Django Channels with fallback
+try:
+    import redis
+    # Test Redis connection
+    redis.Redis(host='127.0.0.1', port=6379, socket_connect_timeout=1).ping()
+    
+    CHANNEL_LAYERS = {
+        'default': {
+            'BACKEND': 'channels_redis.core.RedisChannelLayer',
+            'CONFIG': {
+                "hosts": [('127.0.0.1', 6379)],
+                "capacity": 1500,
+                "expiry": 10,
+            },
         },
-    },
-}
+    }
+except:
+    # Fallback to in-memory channel layer for development
+    CHANNEL_LAYERS = {
+        'default': {
+            'BACKEND': 'channels.layers.InMemoryChannelLayer',
+        },
+    }
 
 
 # Database
@@ -205,7 +217,7 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.SessionAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.IsAuthenticated',
+        'rest_framework.permissions.AllowAny',  # Changed for React integration
     ],
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer',

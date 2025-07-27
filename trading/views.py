@@ -2,7 +2,7 @@ from django.shortcuts import render
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
 from django.db.models import Q, Sum, Avg, Count
@@ -30,7 +30,7 @@ class TradeViewSet(viewsets.ModelViewSet):
     
     queryset = Trade.objects.all()
     serializer_class = TradeSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]  # Changed for demo - React integration
     
     # Enable filtering and searching (disabled DjangoFilterBackend for Python 3.13 compatibility)
     # filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
@@ -424,7 +424,7 @@ class TradingSessionViewSet(viewsets.ModelViewSet):
     
     queryset = TradingSession.objects.all()
     serializer_class = TradingSessionSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]  # Changed for demo - React integration
     
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_fields = ['session_name']

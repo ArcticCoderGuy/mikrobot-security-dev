@@ -42,7 +42,7 @@ metrics = {
 # Poka-Yoke validation rules
 REQUIRED_FIELDS = ['symbol', 'action', 'confidence']
 VALID_ACTIONS = ['BUY', 'SELL']
-VALID_SYMBOLS = ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'USDCAD', 'NZDUSD', 'EURGBP']
+VALID_SYMBOLS = ['EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF', 'AUDUSD', 'USDCAD', 'NZDUSD', 'EURGBP', 'BTCUSD', 'BTCUSDT']
 
 @app.route('/webhook/mt5', methods=['POST'])
 def receive_signal():

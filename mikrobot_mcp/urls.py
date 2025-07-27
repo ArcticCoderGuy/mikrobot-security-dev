@@ -26,6 +26,8 @@ urlpatterns = [
     path('', include('signals.urls')),
     path('', include('trading.urls')),
     path('api-auth/', include('rest_framework.urls')),
+    # React Frontend API Integration
+    path('api/v1/', include('api.urls')),
 ]
 
 # Admin customization

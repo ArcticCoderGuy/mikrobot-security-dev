@@ -1,0 +1,143 @@
+{
+  "timestamp": "2025-07-26T23:45:57.193209",
+  "certification_level": "STANDARD",
+  "commercial_ready": false,
+  "overall_metrics": {
+    "total_tests": 13,
+    "passed_tests": 11,
+    "success_rate_percent": 84.6,
+    "avg_response_time_ms": 1447.61
+  },
+  "above_robust_criteria": {
+    "Success Rate \u2265 95%": false,
+    "Avg Response Time < 200ms": false,
+    "All Critical Tests Pass": false,
+    "Security Standards Met": true,
+    "Integration Ready": true
+  },
+  "detailed_results": {
+    "Django Server Health": {
+      "passed": true,
+      "details": "Server responding with 200",
+      "metrics": {
+        "response_time_ms": 2894.55,
+        "status_code": 200
+      },
+      "timestamp": "2025-07-26T23:45:42.152942"
+    },
+    "API Endpoint - Account Balance": {
+      "passed": true,
+      "details": "Status: 200",
+      "metrics": {
+        "response_time_ms": 89.35
+      },
+      "timestamp": "2025-07-26T23:45:43.251179"
+    },
+    "API Endpoint - Signal Processing": {
+      "passed": true,
+      "details": "Status: 401",
+      "metrics": {
+        "response_time_ms": 93.06
+      },
+      "timestamp": "2025-07-26T23:45:43.351077"
+    },
+    "API Endpoint - Trade Management": {
+      "passed": true,
+      "details": "Status: 401",
+      "metrics": {
+        "response_time_ms": 34.75
+      },
+      "timestamp": "2025-07-26T23:45:43.393872"
+    },
+    "API Endpoint - Django Admin": {
+      "passed": true,
+      "details": "Status: 200",
+      "metrics": {
+        "response_time_ms": 4126.32
+      },
+      "timestamp": "2025-07-26T23:45:47.523672"
+    },
+    "API Endpoints Overall": {
+      "passed": false,
+      "details": "Success rate: 100.0%",
+      "metrics": {
+        "success_rate_percent": 100.0,
+        "avg_response_time_ms": 1085.87,
+        "endpoints_passed": "4/4"
+      },
+      "timestamp": "2025-07-26T23:45:47.529940"
+    },
+    "MT5 Data Integration": {
+      "passed": true,
+      "details": "MT5 not connected - graceful fallback operational",
+      "metrics": {
+        "mt5_connected": false,
+        "fallback_active": true
+      },
+      "timestamp": "2025-07-26T23:45:48.815709"
+    },
+    "Signal Processing Pipeline": {
+      "passed": false,
+      "details": "Invalid response format",
+      "metrics": {},
+      "timestamp": "2025-07-26T23:45:49.844765"
+    },
+    "Above Robust\u2122 Performance": {
+      "passed": true,
+      "details": "Avg: 124.8ms, Max: 138.0ms",
+      "metrics": {
+        "avg_response_time_ms": 124.78,
+        "max_response_time_ms": 138.04,
+        "min_response_time_ms": 113.58,
+        "failed_requests": 10,
+        "above_robust_standard": true
+      },
+      "timestamp": "2025-07-26T23:45:51.792187"
+    },
+    "React-Django Integration": {
+      "passed": true,
+      "details": "CORS configured: True",
+      "metrics": {
+        "cors_configured": true,
+        "preflight_status": 200,
+        "integration_ready": true
+      },
+      "timestamp": "2025-07-26T23:45:52.840021"
+    },
+    "Security Standards": {
+      "passed": true,
+      "details": "Security score: 100.0%",
+      "metrics": {
+        "has_content_type": true,
+        "json_response": true,
+        "sql_injection_protected": true
+      },
+      "timestamp": "2025-07-26T23:45:54.006951"
+    },
+    "Docker Deployment Readiness": {
+      "passed": true,
+      "details": "Found 2 Docker configs",
+      "metrics": {
+        "docker_compose_files": [
+          "docker-compose.unified.yml",
+          "docker-compose.django-fix.yml"
+        ],
+        "dockerfile_exists": true,
+        "deployment_ready": true
+      },
+      "timestamp": "2025-07-26T23:45:55.019757"
+    },
+    "Session #14 Data Validation": {
+      "passed": true,
+      "details": "Profit data integrity validated",
+      "metrics": {
+        "mt5_connected": false,
+        "note": "MT5 not connected - unable to validate Session #14 data"
+      },
+      "timestamp": "2025-07-26T23:45:56.186343"
+    }
+  },
+  "recommendations": [
+    "Fix API endpoint connectivity issues"
+  ]
+}

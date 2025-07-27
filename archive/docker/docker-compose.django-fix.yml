@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  # Django with guaranteed browser access
+  django:
+    build: .
+    container_name: mikrobot-django
+    ports:
+      - "8000:8000"    # Django main
+      - "8001:8001"    # Django alternative
+      - "8080:8080"    # Django fallback
+    environment:
+      - DEBUG=True
+      - ALLOWED_HOSTS=*
+      - DJANGO_SETTINGS_MODULE=mikrobot_mcp.settings
+      - SECURE_SSL_REDIRECT=False
+      - SESSION_COOKIE_SECURE=False
+      - CSRF_COOKIE_SECURE=False
+      - CORS_ALLOW_ALL_ORIGINS=True
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - .:/app
+    command: python manage.py runserver 0.0.0.0:8000
+    networks:
+      - mikrobot-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/admin/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Nginx reverse proxy to ensure access
+  nginx:
+    image: nginx:alpine
+    container_name: mikrobot-nginx
+    ports:
+      - "80:80"        # Main web access
+      - "3000:3000"    # React frontend
+      - "3001:3001"    # Alternative
+    volumes:
+      - ./nginx-django-fix.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - django
+    networks:
+      - mikrobot-network
+
+  # Redis for Django Channels
+  redis:
+    image: redis:7-alpine
+    container_name: mikrobot-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - mikrobot-network
+
+  # Kafka infrastructure (if needed)
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: mikrobot-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - mikrobot-network
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: mikrobot-kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    networks:
+      - mikrobot-network
+
+networks:
+  mikrobot-network:
+    driver: bridge
+
+# Quick start:
+# docker-compose -f docker-compose.django-fix.yml up -d
+# Access: http://localhost:8000 or http://localhost:80

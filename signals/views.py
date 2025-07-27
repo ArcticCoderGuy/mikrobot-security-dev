@@ -2,7 +2,7 @@ from django.shortcuts import render
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
 from .models import MQL5Signal
@@ -21,7 +21,7 @@ class MQL5SignalViewSet(viewsets.ModelViewSet):
     
     queryset = MQL5Signal.objects.all()
     serializer_class = MQL5SignalSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]  # Changed for demo - React integration
     
     # Enable filtering and searching (disabled for Python 3.13 compatibility)
     # filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]

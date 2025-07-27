@@ -1,22 +1,22 @@
 //+------------------------------------------------------------------+
 //| MikroBot_BOS.mq5                                                 |
-//| PURE Signal Detector: H1 BOS → M15 Break-and-Retest → Django     |
+//| PURE Signal Detector: M5 BOS → M1 Break-and-Retest → Django     |
 //| Copyright 2025, NorthFox1975 - FoxInTheCode.fi                   |
 //+------------------------------------------------------------------+
 #property copyright "NorthFox1975 - FoxInTheCode.fi"
-#property version   "1.04"
-#property description "PURE SIGNAL DETECTOR - Only sends JSON to Django MCP"
+#property version   "2.10"
+#property description "M5/M1 Multi-Timeframe BOS Detector - Sends JSON to Kafka Bridge"
 
 #include <Trade\Trade.mqh>
 
 //--- Input parameters
 input group "=== SIGNAL DETECTION ==="
-input double   InpPipTrigger = 0.6;           // Pip trigger for 3rd candle
-input int      InpLookbackBars = 20;          // H1 bars to look back for structure
+input double   InpPipTrigger = 0.4;           // Pip trigger for M1 (tighter)
+input int      InpLookbackBars = 50;          // M5 bars to look back for structure
 
-input group "=== DJANGO MCP ==="
-input string   InpDjangoURL = "http://127.0.0.1:8000/api/v1/pure-signal/";
-input string   InpTimeframeURL = "http://127.0.0.1:8000/api/v1/pure-signal/timeframes/";
+input group "=== KAFKA BRIDGE ==="
+input string   InpKafkaURL = "http://127.0.0.1:5000/webhook/mt5";
+input string   InpTimeframeURL = "http://127.0.0.1:5000/metrics";
 input int      InpTimeoutMS = 5000;           // HTTP timeout milliseconds
 input bool     InpSendToDjango = true;        // Send signals to Django MCP
 input bool     InpAutoTimeframes = true;     // Auto-fetch timeframes from Django

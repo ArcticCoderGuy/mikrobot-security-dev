@@ -1,0 +1,42 @@
+# Kafka Bridge (U-Cell 2) Dockerfile
+# MikroBot Signal Reception and Message Queue Integration
+
+FROM python:3.11-slim
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set work directory
+WORKDIR /app
+
+# Install Python dependencies for Kafka Bridge
+COPY requirements.txt .
+RUN pip install --no-cache-dir confluent-kafka flask prometheus-client
+
+# Copy Kafka Bridge source
+COPY kafka_bridge.py .
+COPY kafka_django_bridge.py .
+
+# Create non-root user
+RUN adduser --disabled-password --gecos '' kafkauser && \
+    chown -R kafkauser:kafkauser /app
+USER kafkauser
+
+# Expose port
+EXPOSE 5000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:5000/health || exit 1
+
+# Start Kafka Bridge
+CMD ["python", "kafka_bridge.py"]

@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find:*)",
+      "Bash(python manage.py runserver:*)",
+      "Bash(python manage.py:*)",
+      "Bash(python:*)",
+      "Bash(curl:*)",
+      "Bash(dir:*)",
+      "Bash(pip install:*)",
+      "Bash(grep:*)",
+      "Bash(git add:*)",
+      "Bash(git push:*)",
+      "Bash(npm run type-check:*)",
+      "Bash(node:*)",
+      "Bash(npm:*)",
+      "Bash(mkdir:*)",
+      "Bash(start http://localhost:3000)",
+      "Bash(pkill:*)",
+      "Bash(taskkill:*)",
+      "Bash(git commit:*)",
+      "Bash(mv:*)",
+      "Bash(ls:*)",
+      "Bash(docker-compose:*)",
+      "Bash(npx wave-accessibility-checker:*)",
+      "Bash(if exist node_modules echo \"Node modules exist\" else echo \"No node_modules directory\")",
+      "Bash(rm:*)"
+    ],
+    "deny": []
+  }
+}

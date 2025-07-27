@@ -1,22 +1,28 @@
 @echo off
-echo Starting MikroBot Django Development Environment...
+echo Starting MikroBot Django Server...
 echo.
 
 REM Activate virtual environment
 call venv\Scripts\activate.bat
 
-echo Virtual environment activated!
+REM Install missing dependencies
+echo Installing python-dotenv...
+pip install python-dotenv
+
+REM Create .env file if it doesn't exist
+if not exist .env (
+    echo Creating .env file...
+    echo SECRET_KEY=your-secret-key-here > .env
+    echo DEBUG=True >> .env
+    echo ALLOWED_HOSTS=localhost,127.0.0.1,testserver >> .env
+)
+
+REM Start Django server with WebSocket support
 echo.
-echo Available Django commands:
-echo   python manage.py runserver       - Start development server
-echo   python manage.py makemigrations  - Create database migrations
-echo   python manage.py migrate         - Apply database migrations
-echo   python manage.py createsuperuser - Create admin user
-echo   python manage.py shell           - Open Django shell
-echo   python manage.py test            - Run tests
-echo.
-echo Environment ready! Type your commands below:
+echo Starting Django WebSocket server on port 8000...
+echo Open browser to: http://127.0.0.1:8000
 echo.
 
-REM Keep the command prompt open
-cmd /k
+daphne -p 8000 mikrobot_mcp.asgi:application
+
+pause

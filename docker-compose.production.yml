@@ -1,0 +1,191 @@
+# MikroBot Production-Ready Simplified Infrastructure
+# Single command deployment for €10k/week trading capability
+# Above Robust™ standards with essential services only
+
+services:
+  # Core Trading Backend
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: mikrobot-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=False
+      - SECRET_KEY=${SECRET_KEY:-mikrobot_production_secret_2025}
+      - DATABASE_URL=sqlite:///db.sqlite3
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - REDIS_URL=redis://redis:6379/0
+      - ALLOWED_HOSTS=localhost,127.0.0.1,backend,nginx,0.0.0.0
+      - CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost
+      - CORS_ALLOW_CREDENTIALS=true
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - .:/app
+      - ./db.sqlite3:/app/db.sqlite3
+    depends_on:
+      - redis
+      - kafka
+    networks:
+      - mikrobot-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/system/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py collectstatic --noinput &&
+             daphne -b 0.0.0.0 -p 8000 mikrobot_mcp.asgi:application"
+
+  # React Trading Dashboard
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mikrobot-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - REACT_APP_API_URL=http://localhost:8000/api/v1
+      - REACT_APP_WS_URL=ws://localhost:8000/ws
+    networks:
+      - mikrobot-network
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+  # Message Queue Infrastructure
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: mikrobot-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    volumes:
+      - zookeeper_data:/var/lib/zookeeper/data
+    networks:
+      - mikrobot-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "2181"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: mikrobot-kafka
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
+      KAFKA_LOG_RETENTION_HOURS: 24
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks:
+      - mikrobot-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "kafka-topics", "--bootstrap-server", "localhost:9092", "--list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Kafka Bridge (U-Cell 2)
+  kafka-bridge:
+    build:
+      context: .
+      dockerfile: Dockerfile.kafka-bridge
+    container_name: mikrobot-kafka-bridge
+    ports:
+      - "5000:5000"
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - DJANGO_API_URL=http://backend:8000
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      kafka:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    networks:
+      - mikrobot-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Redis for WebSocket Channels
+  redis:
+    image: redis:7-alpine
+    container_name: mikrobot-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - mikrobot-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Essential Monitoring (Health Checks Only)
+  nginx:
+    image: nginx:alpine
+    container_name: mikrobot-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/production.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - mikrobot-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  redis_data:
+  kafka_data:
+  zookeeper_data:
+
+networks:
+  mikrobot-network:
+    name: mikrobot-production
+    driver: bridge
+
+# Single Command Deployment:
+# docker-compose -f docker-compose.production.yml up -d
+#
+# Essential Health Monitoring:
+# http://localhost/health - Overall system status
+# http://localhost:8000/api/v1/system/health/ - Backend health
+# http://localhost:5000/health - Kafka bridge health
+#
+# Trading Endpoints:
+# http://localhost:5000/webhook/mt5 - EA signals
+# http://localhost:3000 - React dashboard
+# ws://localhost:8000/ws/dashboard/ - Real-time updates

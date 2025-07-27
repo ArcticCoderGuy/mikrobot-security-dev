@@ -1,0 +1,43 @@
+# Grafana Datasource Configuration for MikroBot
+# Above Robust™ Trading System Monitoring
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true
+    jsonData:
+      timeInterval: "5s"
+      queryTimeout: "60s"
+      httpMethod: "POST"
+      exemplarTraceIdDestinations:
+        - name: trace_id
+          datasourceUid: tempo
+    secureJsonData: {}
+
+  - name: MikroBot-Metrics
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    editable: true
+    jsonData:
+      timeInterval: "5s"
+      queryTimeout: "30s"
+      exemplarTraceIdDestinations:
+        - name: trace_id
+          datasourceUid: tempo
+    secureJsonData: {}
+
+# For future expansion
+  # - name: InfluxDB
+  #   type: influxdb
+  #   access: proxy
+  #   url: http://influxdb:8086
+  #   database: "mikrobot"
+  #   user: "mikrobot"
+  #   secureJsonData:
+  #     password: "your_influxdb_password"
