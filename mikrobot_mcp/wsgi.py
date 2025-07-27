@@ -11,8 +11,10 @@ import os
 
 from django.core.wsgi import get_wsgi_application
 
-# Use Vercel-specific settings if deployed on Vercel
-if os.environ.get('VERCEL'):
+# Use platform-specific settings
+if os.environ.get('RAILWAY_ENVIRONMENT'):
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'mikrobot_mcp.settings_railway')
+elif os.environ.get('VERCEL'):
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'mikrobot_mcp.settings_vercel')
 else:
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'mikrobot_mcp.settings')
