@@ -1,75 +1,37 @@
-# MikroBot Django Requirements
-# Enterprise-grade trading intelligence framework
+# MikroBot Vercel-Compatible Requirements
+# Ultra-minimal dependencies for Vercel serverless deployment
 
-# Django core
-Django==5.0.7
-djangorestframework==3.15.2
+# Django core - LTS version for stability
+Django==4.2.7
+djangorestframework==3.14.0
 
-# Database
-psycopg2-binary==2.9.7  # PostgreSQL adapter
+# Database adapter (SQLite built-in, no PostgreSQL)
+# psycopg2-binary removed - causes build failures on Vercel
 
 # API and CORS
 django-cors-headers==4.3.1
-django-filter==23.2
-djangorestframework-simplejwt==5.3.0
 
-# Background tasks
-celery==5.3.1
-redis==4.6.0
-
-# WebSocket and real-time messaging
-channels==4.2.2
-channels-redis==4.3.0
-daphne==4.2.1
-
-# Message queuing
-confluent-kafka==2.11.0
-
-# Configuration management
+# Configuration management  
 python-decouple==3.8
 
-# Development tools
-django-debug-toolbar==4.2.0
-django-extensions==3.2.3
-
-# Testing
-pytest-django==4.8.0
-factory-boy==3.3.0
-
-# Code quality
-black==23.12.1
-isort==5.13.2
-flake8==7.0.0
-
-# Production dependencies
+# Production WSGI server
 gunicorn==21.2.0
+
+# Static files management
 whitenoise==6.6.0
 
-# System monitoring
-psutil==5.9.8
-
-# Trading platform integration  
-MetaTrader5==5.0.5120
-
-# Authentication and security
+# Authentication (minimal)
 PyJWT==2.8.0
 
-# OpenAI integration
-openai==1.12.0
-
-# ML and Statistical Analysis for Quality Control
+# Essential data handling (lightweight versions)
 numpy==1.24.3
-pandas==2.0.3
-scikit-learn==1.3.0
-joblib==1.3.1
 
-# Data visualization and reporting
-matplotlib==3.7.2
-seaborn==0.12.2
-plotly==5.15.0
-
-# Statistical analysis
-scipy==1.11.1
-
-# Quality control and process optimization
-statsmodels==0.14.0
+# REMOVED FOR VERCEL COMPATIBILITY:
+# - confluent-kafka (C extensions, build failures)
+# - MetaTrader5 (Windows-specific, not available)
+# - channels/daphne (WebSocket not supported in serverless)
+# - celery/redis (background tasks not supported)
+# - psycopg2 (PostgreSQL not available on Vercel)
+# - matplotlib/plotly (too large for serverless functions)
+# - scikit-learn (large ML libraries cause timeout)
+# - pandas (too heavy for Vercel limits)
