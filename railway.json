@@ -4,8 +4,8 @@
     "builder": "NIXPACKS"
   },
   "deploy": {
-    "startCommand": "python manage.py collectstatic --noinput && python manage.py migrate && gunicorn mikrobot_mcp.wsgi:application",
-    "healthcheckPath": "/api/v1/system/health/",
+    "startCommand": "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:${PORT:-8000}",
+    "healthcheckPath": "/admin/",
     "healthcheckTimeout": 100,
     "sleepApplication": false,
     "restartPolicyType": "ON_FAILURE",
