@@ -194,7 +194,16 @@ TRADING_CONFIG = {
     'KAFKA_BOOTSTRAP_SERVERS': os.environ.get('KAFKA_URL', 'localhost:9092'),
     'MT5_ENABLED': os.environ.get('MT5_ENABLED', 'False').lower() == 'true',
     'DEMO_MODE': os.environ.get('DEMO_MODE', 'True').lower() == 'true',
+    'MT5_BRIDGE_URL': os.environ.get('MT5_BRIDGE_URL', None),  # Optional Windows MT5 bridge
     'RISK_MANAGEMENT_ENABLED': True,
     'MAX_DAILY_TRADES': int(os.environ.get('MAX_DAILY_TRADES', '50')),
     'MAX_RISK_PER_TRADE': float(os.environ.get('MAX_RISK_PER_TRADE', '0.01')),
+}
+
+# Linux deployment note
+DEPLOYMENT_NOTES = {
+    'platform': 'Railway.app Linux',
+    'mt5_integration': 'Bridge-based (Windows MT5 library not available on Linux)',
+    'demo_mode': 'Full functionality available',
+    'live_trading': 'Requires MT5 bridge server on Windows machine'
 }
