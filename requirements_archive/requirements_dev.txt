@@ -2,7 +2,7 @@
 # Simplified for development environment using SQLite
 
 # Django core
-Django==5.0.7
+Django==5.1.14
 djangorestframework==3.15.2
 
 # API and CORS
