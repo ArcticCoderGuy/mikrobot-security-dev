@@ -9,7 +9,7 @@ MetaTrader5==5.0.45
 
 # U-Cell 2: Kafka Bridge (Flask)
 Flask==2.3.3
-Werkzeug==2.3.7
+Werkzeug==3.1.4
 
 # U-Cell 3: MCP Agent (Data processing)
 pandas==2.0.3
