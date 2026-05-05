@@ -47,7 +47,7 @@ coverage==7.4.0
 
 # Environment and configuration
 python-decouple==3.8
-python-dotenv==1.0.0
+python-dotenv==1.2.2
 
 # Celery for background tasks (if needed)
 celery==5.3.4
