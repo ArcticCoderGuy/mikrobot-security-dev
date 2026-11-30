@@ -36,7 +36,7 @@ aioredis==2.0.1
 
 # Monitoring and health
 prometheus-client==0.19.0
-sentry-sdk==1.40.0
+sentry-sdk==1.45.1
 
 # Development and testing
 pytest==7.4.4
